@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="icon" href="/static/logo-tansinhvien.png?v=1" type="image/png" />
-  <link rel="stylesheet" href="/static/style.css?v=20261216f" />
+  <link rel="stylesheet" href="/static/style.css?v=20261216g" />
 </head>
 <body>
   <header class="topbar">
@@ -22,6 +22,7 @@
 
       <nav class="main-nav" aria-label="Điều hướng chính">
         <button type="button" class="nav-tab active" data-tab="word">Word Tự Động</button>
+        <button type="button" class="nav-tab" data-tab="service">Dịch vụ Tiểu Luận</button>
         <button type="button" class="nav-tab" data-tab="guide">Cẩm Nang Viết Luận</button>
         <button type="button" class="nav-tab" data-tab="social">Kênh Truyền Thông</button>
       </nav>
@@ -80,7 +81,7 @@
             <div class="card-head">
               <h2>0. Ảnh Bìa</h2>
               <label class="cover-toggle">
-                <span>Trình bày</span>
+                <span>Áp dụng</span>
                 <input type="checkbox" id="opt-cover-enabled" />
               </label>
             </div>
@@ -147,24 +148,26 @@
             </div>
           </div>
 
-          <!-- 1. HEADINGS -->
-          <div class="card">
-            <div class="card-head">
-              <h2>1. Đề mục <span id="heading-count" class="badge">0</span></h2>
-              <span class="hint">Tích chọn &amp; chỉnh cấp H1/H2/H3</span>
-            </div>
-            <div id="heading-list" class="item-list"></div>
+          <!-- 1. HEADINGS (Collapsed by default) -->
+          <details class="option-card" id="headings-details">
+            <summary>
+              <span class="summary-title">1. Đề mục <span id="heading-count" class="badge">0</span></span>
+              <span class="summary-hint">Mở xuống để xem &amp; chỉnh cấp H1/H2/H3</span>
+            </summary>
+            <div class="option-body">
+              <div id="heading-list" class="item-list"></div>
 
-            <div class="search-add">
-              <input type="text" id="add-heading-search" placeholder="Tìm thêm đoạn đề mục bị sót..." />
-              <div id="add-heading-results" class="search-results" hidden></div>
-            </div>
+              <div class="search-add">
+                <input type="text" id="add-heading-search" placeholder="Tìm thêm đoạn đề mục bị sót..." />
+                <div id="add-heading-results" class="search-results" hidden></div>
+              </div>
 
-            <div class="context-box">
-              <div class="context-title">Văn bản xung quanh (bấm vào một đề mục để xem)</div>
-              <div id="context-preview" class="context-body muted">Chưa chọn đề mục nào.</div>
+              <div class="context-box">
+                <div class="context-title">Văn bản xung quanh (bấm vào một đề mục để xem)</div>
+                <div id="context-preview" class="context-body muted">Chưa chọn đề mục nào.</div>
+              </div>
             </div>
-          </div>
+          </details>
 
           <!-- 2. TOC -->
           <div class="card">
@@ -198,19 +201,12 @@
             </label>
           </div>
 
-          <!-- 3. CAPTIONS & LISTS -->
+          <!-- 3. CAPTIONS & LISTS (Detailed list collapsed by default, options always visible) -->
           <div class="card">
             <div class="card-head">
               <h2>3. Chú thích &amp; Danh mục Bảng/Hình <span id="caption-count" class="badge">0</span></h2>
             </div>
-            <div id="caption-list" class="item-list compact"></div>
 
-            <div class="search-add">
-              <input type="text" id="add-caption-search" placeholder="Tìm thêm chú thích Bảng / Hình bị sót..." />
-              <div id="add-caption-results" class="search-results" hidden></div>
-            </div>
-
-            <div class="divider"></div>
             <div class="check-group">
               <label class="check-row">
                 <input type="checkbox" id="opt-list-table" />
@@ -238,12 +234,23 @@
                 <span>Mỗi danh mục một trang riêng</span>
               </label>
             </div>
+
+            <details class="sub-details">
+              <summary>Xem chi tiết danh sách Bảng/Hình đã nhận diện</summary>
+              <div class="sub-details-body">
+                <div id="caption-list" class="item-list compact"></div>
+                <div class="search-add">
+                  <input type="text" id="add-caption-search" placeholder="Tìm thêm chú thích Bảng / Hình bị sót..." />
+                  <div id="add-caption-results" class="search-results" hidden></div>
+                </div>
+              </div>
+            </details>
           </div>
         </div>
 
         <!-- RIGHT COLUMN: FORMATTING OPTIONS -->
         <div class="col-right">
-          <details class="option-card" open>
+          <details class="option-card">
             <summary>Kiểu định dạng có sẵn</summary>
             <div class="option-body">
               <label class="field">
@@ -303,7 +310,7 @@
             </div>
           </details>
 
-          <details class="option-card" open>
+          <details class="option-card">
             <summary>Đoạn văn &amp; Giãn dòng</summary>
             <div class="option-body">
               <label class="check-row">
@@ -386,7 +393,7 @@
             </div>
           </details>
 
-          <details class="option-card" open>
+          <details class="option-card">
             <summary>Ngắt trang &amp; Đánh số trang</summary>
             <div class="option-body">
               <label class="check-row">
@@ -491,6 +498,68 @@
       </div>
     </section>
     </div><!-- /#tab-word -->
+
+    <!-- TAB 1b: DỊCH VỤ TIỂU LUẬN -->
+    <section id="tab-service" class="tab-panel" hidden>
+      <div class="info-card">
+        <h1>Dịch Vụ Tiểu Luận TânSinhViên</h1>
+        <p class="subtitle">Hỗ trợ chuẩn hóa, trình bày và hướng dẫn tiểu luận cho sinh viên nhanh gọn, chuẩn form trường.</p>
+
+        <div class="subtab-bar" role="tablist" aria-label="Mục Dịch vụ Tiểu Luận">
+          <button type="button" class="subtab-btn active" data-subtab="samples">📄 Bài Mẫu</button>
+          <button type="button" class="subtab-btn" data-subtab="pricing">💰 Bảng Giá</button>
+        </div>
+
+        <div id="subtab-samples" class="subtab-panel">
+          <div class="service-grid">
+            <div class="service-item">
+              <div class="service-tag">Kinh tế &amp; Quản trị</div>
+              <h3>Tiểu luận Quản trị Chiến lược / Marketing</h3>
+              <p class="muted">Chuẩn bố cục 3 chương, bảng ma trận IFE/EFE/SWOT, mục lục &amp; danh mục bảng hình tự động.</p>
+            </div>
+            <div class="service-item">
+              <div class="service-tag">CNTT &amp; Dữ liệu</div>
+              <h3>Tiểu luận Phân tích dữ liệu / Orange / Python</h3>
+              <p class="muted">Trình bày chuẩn khoa học, biểu đồ sắc nét, trích dẫn APA và phụ lục gọn gàng.</p>
+            </div>
+            <div class="service-item">
+              <div class="service-tag">Báo cáo thực tập</div>
+              <h3>Báo cáo Thực tập &amp; Khóa luận tốt nghiệp</h3>
+              <p class="muted">Bìa chuẩn 12 trường đại học, tách số trang La Mã / Ả Rập theo từng phần.</p>
+            </div>
+          </div>
+          <div style="margin-top:18px;">
+            <a href="https://zalo.me/0934335181" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Nhắn Zalo 0934.335.181 để xem thêm bài mẫu theo ngành</a>
+          </div>
+        </div>
+
+        <div id="subtab-pricing" class="subtab-panel" hidden>
+          <div class="service-grid">
+            <div class="service-item price-card">
+              <div class="service-tag">Gói Cơ Bản</div>
+              <h3>Căn chỉnh &amp; Mục lục chuẩn</h3>
+              <div class="price-val">Liên hệ Zalo</div>
+              <p class="muted">Chuẩn hóa toàn bộ lề A4, font chữ, mục lục, danh mục bảng hình và đánh số trang chuẩn trường.</p>
+            </div>
+            <div class="service-item price-card featured">
+              <div class="service-tag">Phổ biến</div>
+              <h3>Hỗ trợ Tiểu luận Trọn gói</h3>
+              <div class="price-val">Liên hệ Zalo</div>
+              <p class="muted">Hỗ trợ đề cương, nội dung chuẩn học thuật, trích dẫn tài liệu và trình bày Word hoàn chỉnh.</p>
+            </div>
+            <div class="service-item price-card">
+              <div class="service-tag">Nâng cao</div>
+              <h3>Báo cáo Thực tập / NCKH</h3>
+              <div class="price-val">Liên hệ Zalo</div>
+              <p class="muted">Hỗ trợ xử lý số liệu, chạy mô hình và hoàn thiện bài theo yêu cầu giảng viên hướng dẫn.</p>
+            </div>
+          </div>
+          <div style="margin-top:18px;">
+            <a href="https://zalo.me/0934335181" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Nhắn Zalo 0934.335.181 nhận báo giá chi tiết</a>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <!-- TAB 2: CẨM NANG VIẾT LUẬN -->
     <section id="tab-guide" class="tab-panel" hidden>
@@ -604,6 +673,6 @@
     </div>
   </div>
 
-  <script src="/static/app.js?v=20261216f" defer></script>
+  <script src="/static/app.js?v=20261216g" defer></script>
 </body>
 </html>
