@@ -18,6 +18,7 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement, parse_xml
 from docx.oxml.ns import nsdecls, qn
 from docx.shared import Cm, Pt, RGBColor
+from lxml import etree
 
 
 # ---------------------------------------------------------------------------
@@ -30,11 +31,9 @@ RE_CHAPTER = re.compile(
 )
 
 RE_FRONT_BACK_H1 = re.compile(
-    r"^(LỜI\s+MỞ\s+ĐẦU|MỞ\s+ĐẦU|ĐẶT\s+VẤN\s+ĐỀ|LỜI\s+CẢM\s+ƠN|LỜI\s+CAM\s+ĐOAN|"
-    r"MỤC\s+LỤC|DANH\s+MỤC\s+CÁC\s+TỪ\s+VIẾT\s+TẮT|DANH\s+MỤC\s+CHỮ\s+VIẾT\s+TẮT|"
-    r"DANH\s+MỤC\s+BẢNG|DANH\s+MỤC\s+HÌNH|DANH\s+MỤC\s+BIỂU\s+ĐỒ|"
+    r"^(PHẦN\s+MỞ\s+ĐẦU|LỜI\s+MỞ\s+ĐẦU|MỞ\s+ĐẦU|ĐẶT\s+VẤN\s+ĐỀ|LỜI\s+CẢM\s+ƠN|LỜI\s+CAM\s+ĐOAN|"
     r"TÓM\s+TẮT|ABSTRACT|KẾT\s+LUẬN(\s+VÀ\s+KIẾN\s+NGHỊ)?|KIẾN\s+NGHỊ|"
-    r"TÀI\s+LIỆU\s+THAM\s+KHẢO|PHỤ\s+LỤC)\s*[:.\-–]?\s*$",
+    r"(DANH\s+MỤC\s+)?TÀI\s+LIỆU\s+THAM\s+KHẢO|PHỤ\s+LỤC)\s*[:.\-–]?\s*$",
     re.IGNORECASE,
 )
 
@@ -49,11 +48,17 @@ RE_CAPTION_CHART = re.compile(r"^(Biểu đồ|Bieu do|Đồ thị|Do thi)\s+\d+
 RE_COVER_NOISE = re.compile(
     r"^(BỘ\s+(GIÁO\s+DỤC|TÀI\s+CHÍNH|CÔNG\s+THƯƠNG|Y\s+TẾ|QUỐC\s+PHÒNG|CÔNG\s+AN|LAO\s+ĐỘNG|KẾ\s+HOẠCH|NÔNG\s+NGHIỆP|XÂY\s+DỰNG|GIAO\s+THÔNG|TƯ\s+PHÁP|VĂN\s+HÓA|THÔNG\s+TIN|KHOA\s+HỌC)|"
     r"UBND\s+|ỦY\s+BAN\s+NHÂN\s+DÂN|ĐẠI\s+HỌC\s+QUỐC\s+GIA|TRƯỜNG\s+ĐẠI\s+HỌC|HỌC\s+VIỆN\s+|CAO\s+ĐẲNG\s+|"
-    r"KHOA\s+|VIỆN\s+|BỘ\s+MÔN\s+|CHUYÊN\s+NGÀNH\s*[:]|NGÀNH\s*[:]|"
-    r"TIỂU\s+LUẬN|BÁO\s+CÁO\s+(THỰC\s+TẬP|KIẾN\s+TẬP|MÔN\s+HỌC|KẾT\s+THÚC|CHUYÊN\s+ĐỀ)|KHÓA\s+LUẬN|LUẬN\s+VĂN|ĐỀ\s+TÀI\s*[:]|"
+    r"KHOA\s+|VIỆN\s+|BỘ\s+MÔN\s+|CHUYÊN\s+NGÀNH\s*[:]|NGÀNH\s*[:]|HỌC\s+PHẦN\s*[:]|MÔN\s+HỌC\s*[:]|"
+    r"(BÀI\s+)?TIỂU\s+LUẬN|BÁO\s+CÁO\s+(THỰC\s+TẬP|KIẾN\s+TẬP|MÔN\s+HỌC|KẾT\s+THÚC|CHUYÊN\s+ĐỀ)|KHÓA\s+LUẬN|LUẬN\s+VĂN|ĐỀ\s+TÀI\s*[:]|"
     r"GIẢNG\s+VIÊN|GVHD|SINH\s+VIÊN|SVTH|HỌC\s+VIÊN|NHÓM\s+THỰC\s+HIỆN|MSSV|MSV|LỚP\s*[:]|MÃ\s+LỚP|"
     r"(TP\.?\s*HỒ\s+CHÍ\s+MINH|HÀ\s+NỘI|ĐÀ\s+NẴNG|CẦN\s+THƠ)\s*[,\-–]?\s*(NĂM|THÁNG|\d{4})?|"
     r"NĂM\s+HỌC\s+|HỌC\s+KỲ\s+|CỘNG\s+HÒA\s+XÃ\s+HỘI|ĐỘC\s+LẬP\s*[-–]\s*TỰ\s+DO)",
+    re.IGNORECASE,
+)
+
+RE_NON_TOC_HEADING = re.compile(
+    r"^(MỤC\s+LỤC|DANH\s+MỤC\s+(CÁC\s+)?(TỪ|CHỮ)\s+VIẾT\s+TẮT|"
+    r"DANH\s+MỤC\s+(CÁC\s+)?(BẢNG(\s+BIỂU)?|HÌNH(\s+ẢNH)?|SƠ\s+ĐỒ(\s+VÀ\s+BIỂU\s+ĐỒ)?|BIỂU\s+ĐỒ))\s*[:.\-–]?\s*$",
     re.IGNORECASE,
 )
 
@@ -177,33 +182,81 @@ def _insert_paragraph_before(paragraph, text: str = "", style: str | None = None
     return new_p
 
 
-def _add_toc_field(paragraph, instruction: str, placeholder: str, font_name: str = "Times New Roman"):
-    """Insert a Word complex field (TOC / LOF / LOT) into paragraph."""
-    run = paragraph.add_run()
-    _set_run_font(run, font_name, 13, "#000000")
+def _set_style_outline_lvl(style, level_zero_based: int):
+    """Ensure Word Navigation Pane & TOC recognize Heading 1/2/3 via w:outlineLvl."""
+    pPr = style.element.get_or_add_pPr()
+    outline = pPr.find(qn("w:outlineLvl"))
+    if outline is None:
+        outline = OxmlElement("w:outlineLvl")
+        pPr.append(outline)
+    outline.set(qn("w:val"), str(int(level_zero_based)))
 
+
+def _clear_paragraph_outline(doc: Document, paragraph):
+    """Reset non-heading paragraphs so stray Heading styles / outlineLvl never pollute Navigation Pane or TOC."""
+    st_name = (paragraph.style.name if paragraph.style and paragraph.style.name else "").lower()
+    if st_name.startswith(("heading", "title", "subtitle")):
+        paragraph.style = doc.styles["Normal"]
+    pPr = paragraph._p.find(qn("w:pPr"))
+    if pPr is not None:
+        outline = pPr.find(qn("w:outlineLvl"))
+        if outline is not None:
+            pPr.remove(outline)
+
+
+def _remove_existing_tocs(doc: Document) -> int:
+    """Remove old/broken Word TOC blocks (<w:sdt> TOC or TOC field/style paragraphs) before inserting a fresh TOC."""
+    removed = 0
+    body = doc.element.body
+    # 1. Remove Structured Document Tag (<w:sdt>) TOC containers
+    for sdt in list(body.findall(qn("w:sdt"))):
+        xml = etree.tostring(sdt, encoding="unicode")
+        if ("Table of Contents" in xml) or ("TOC " in xml) or ("docPartGallery" in xml and "Contents" in xml):
+            body.remove(sdt)
+            removed += 1
+
+    # 2. Remove standalone TOC field / TOC 1-9 style paragraphs
+    for p in list(doc.paragraphs):
+        st_name = (p.style.name if p.style and p.style.name else "").lower()
+        xml = p._p.xml
+        is_toc_field = ("w:instrText" in xml and "TOC " in xml)
+        is_toc_entry = st_name.startswith("toc ") or st_name == "toc heading"
+        if is_toc_field or is_toc_entry:
+            _remove_paragraph(p)
+            removed += 1
+    return removed
+
+
+def _add_toc_field(paragraph, instruction: str, placeholder: str, font_name: str = "Times New Roman"):
+    """Insert a standards-compliant Word complex field (each fldChar/instrText in its own w:r)."""
+    r_begin = paragraph.add_run()
+    _set_run_font(r_begin, font_name, 13, "#000000")
     fld_begin = OxmlElement("w:fldChar")
     fld_begin.set(qn("w:fldCharType"), "begin")
     fld_begin.set(qn("w:dirty"), "true")
+    r_begin._r.append(fld_begin)
 
+    r_instr = paragraph.add_run()
+    _set_run_font(r_instr, font_name, 13, "#000000")
     instr = OxmlElement("w:instrText")
     instr.set(qn("xml:space"), "preserve")
     instr.text = f" {instruction} "
+    r_instr._r.append(instr)
 
+    r_sep = paragraph.add_run()
+    _set_run_font(r_sep, font_name, 13, "#000000")
     fld_sep = OxmlElement("w:fldChar")
     fld_sep.set(qn("w:fldCharType"), "separate")
+    r_sep._r.append(fld_sep)
 
-    placeholder_run = paragraph.add_run(placeholder)
-    _set_run_font(placeholder_run, font_name, 12, "#64748b", italic=True)
+    r_placeholder = paragraph.add_run(placeholder)
+    _set_run_font(r_placeholder, font_name, 12, "#64748b", italic=True)
 
-    end_run = paragraph.add_run()
+    r_end = paragraph.add_run()
+    _set_run_font(r_end, font_name, 13, "#000000")
     fld_end = OxmlElement("w:fldChar")
     fld_end.set(qn("w:fldCharType"), "end")
-
-    run._r.append(fld_begin)
-    run._r.append(instr)
-    run._r.append(fld_sep)
-    end_run._r.append(fld_end)
+    r_end._r.append(fld_end)
 
 
 def _enable_update_fields_on_open(doc: Document):
@@ -310,24 +363,30 @@ def _add_page_number_to_hf(hf, align: WD_ALIGN_PARAGRAPH, font_name: str, font_s
     p.paragraph_format.space_before = Pt(0)
     p.paragraph_format.space_after = Pt(0)
 
-    r1 = p.add_run()
-    _set_run_font(r1, font_name, font_size, "#000000")
+    r_begin = p.add_run()
+    _set_run_font(r_begin, font_name, font_size, "#000000")
     fld_begin = OxmlElement("w:fldChar")
     fld_begin.set(qn("w:fldCharType"), "begin")
+    r_begin._r.append(fld_begin)
+
+    r_instr = p.add_run()
+    _set_run_font(r_instr, font_name, font_size, "#000000")
     instr = OxmlElement("w:instrText")
     instr.set(qn("xml:space"), "preserve")
     instr.text = " PAGE "
+    r_instr._r.append(instr)
+
+    r_sep = p.add_run()
+    _set_run_font(r_sep, font_name, font_size, "#000000")
     fld_sep = OxmlElement("w:fldChar")
     fld_sep.set(qn("w:fldCharType"), "separate")
+    r_sep._r.append(fld_sep)
+
+    r_end = p.add_run()
+    _set_run_font(r_end, font_name, font_size, "#000000")
     fld_end = OxmlElement("w:fldChar")
     fld_end.set(qn("w:fldCharType"), "end")
-
-    r1._r.append(fld_begin)
-    r1._r.append(instr)
-    r1._r.append(fld_sep)
-    r2 = p.add_run()
-    _set_run_font(r2, font_name, font_size, "#000000")
-    r2._r.append(fld_end)
+    r_end._r.append(fld_end)
 
 
 def _clear_hf(hf):
@@ -433,8 +492,9 @@ def analyze_docx(data: bytes) -> dict[str, Any]:
         reasons = []
 
         is_cover_line = bool(RE_COVER_NOISE.match(txt)) and idx < 45
+        is_non_toc_list = bool(RE_NON_TOC_HEADING.match(txt))
 
-        if cap_type is None and not is_cover_line and len(txt) <= 180 and not has_img:
+        if cap_type is None and not is_cover_line and not is_non_toc_list and len(txt) <= 180 and not has_img:
             if RE_CHAPTER.match(txt):
                 score += 90
                 level = 1
@@ -624,6 +684,7 @@ def format_docx(data: bytes, options: dict[str, Any]) -> tuple[bytes, dict[str, 
     for lvl in (1, 2, 3):
         cfg = {**default_h_cfg[lvl], **heading_styles_cfg.get(str(lvl), {})}
         st = _ensure_paragraph_style(doc, f"Heading {lvl}")
+        _set_style_outline_lvl(st, lvl - 1)
         if apply_heading_look:
             _set_style_font(
                 st,
@@ -744,7 +805,8 @@ def format_docx(data: bytes, options: dict[str, Any]) -> tuple[bytes, dict[str, 
                 )
             continue
 
-        # Body paragraph
+        # Body paragraph — clear any stray Heading style / outlineLvl so TOC & Navigation Pane stay 100% clean
+        _clear_paragraph_outline(doc, p)
         if not txt:
             continue
 
@@ -882,8 +944,11 @@ def format_docx(data: bytes, options: dict[str, Any]) -> tuple[bytes, dict[str, 
         blocks_to_insert.extend(list_blocks)
 
     if blocks_to_insert and anchor_p is not None:
+        if insert_toc:
+            _remove_existing_tocs(doc)
         for b_idx, (title, instr, placeholder) in enumerate(blocks_to_insert):
-            title_p = _insert_paragraph_before(anchor_p, title)
+            title_p = _insert_paragraph_before(anchor_p, title, style="Normal")
+            _clear_paragraph_outline(doc, title_p)
             title_p.alignment = WD_ALIGN_PARAGRAPH.CENTER
             title_p.paragraph_format.space_before = Pt(6)
             title_p.paragraph_format.space_after = Pt(10)
