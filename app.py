@@ -37,6 +37,7 @@ class StoredDoc:
 
 
 _STORE: dict[str, StoredDoc] = {}
+_FEEDBACK_LOG: list[dict[str, Any]] = []
 
 
 def _cleanup_store() -> None:
@@ -159,3 +160,23 @@ async def download(file_id: str):
             "Content-Disposition": f"attachment; filename=\"document_chuan_hoa.docx\"; filename*=UTF-8''{quoted}"
         },
     )
+
+
+@app.post("/feedback")
+async def submit_feedback(request: Request):
+    data: dict[str, Any] = await request.json()
+    message = str(data.get("message", "")).strip()
+    if not message:
+        raise HTTPException(status_code=400, detail="Vui lòng nhập nội dung góp ý.")
+    item = {
+        "time": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "rating": int(data.get("rating", 5)),
+        "name": str(data.get("name", "")).strip()[:80] or "Ẩn danh",
+        "category": str(data.get("category", "Góp ý chung")).strip()[:60],
+        "message": message[:2000],
+    }
+    _FEEDBACK_LOG.append(item)
+    if len(_FEEDBACK_LOG) > 100:
+        _FEEDBACK_LOG.pop(0)
+    print(f"[FEEDBACK] {item['time']} | {item['rating']}* | {item['category']} | {item['name']}: {item['message']}", flush=True)
+    return {"status": "ok"}
