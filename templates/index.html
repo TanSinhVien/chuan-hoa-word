@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chuẩn Hóa Word – Định Dạng Tiểu Luận Tự Động, Miễn Phí</title>
+  <meta name="description" content="Chuẩn hóa file Word (.docx) tự động: mục lục, danh mục bảng/hình, căn lề A4, phông chữ, giãn dòng, đánh số trang theo phần. Xử lý trực tiếp trên bộ nhớ, miễn phí." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">W</span>
+        <div>
+          <div class="brand-name">Chuẩn Hóa Word</div>
+          <div class="brand-sub">Định dạng tiểu luận &amp; báo cáo tự động</div>
+        </div>
+      </div>
+
+      <nav class="stepper" aria-label="Các bước xử lý">
+        <button type="button" class="step-pill active" id="pill-step1" data-step="1">1. Tải file lên</button>
+        <button type="button" class="step-pill" id="pill-step2" data-step="2" disabled>2. Chỉnh &amp; định dạng</button>
+        <button type="button" class="step-pill" id="pill-step3" data-step="3" disabled>3. Hoàn tất &amp; tải về</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- STEP 1: UPLOAD -->
+    <section id="step1-screen" class="stage-section">
+      <div class="upload-card">
+        <h1>Chuẩn hóa file Word tự động</h1>
+        <p class="subtitle">
+          Tải file <code>.docx</code> lên, kiểm tra đề mục &amp; chọn chuẩn định dạng, rồi tải về bản đã căn chỉnh gọn gàng.
+        </p>
+
+        <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Chọn hoặc kéo thả file Word">
+          <div class="dropzone-icon" aria-hidden="true">📄</div>
+          <div class="dropzone-title">Kéo thả file Word vào đây</div>
+          <div class="dropzone-or">hoặc bấm để chọn từ máy tính</div>
+          <div class="dropzone-meta">Hỗ trợ định dạng <strong>.docx</strong> · Dung lượng tối đa <strong>10 MB</strong></div>
+          <input type="file" id="file-input" accept=".docx" hidden />
+        </div>
+
+        <div id="upload-status" class="status-msg" role="status" aria-live="polite"></div>
+
+        <div class="upload-footer">
+          <span>🔒 File xử lý trực tiếp trên RAM, tự động xóa sau 30 phút và không lưu ổ cứng.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 2: EDIT & FORMAT -->
+    <section id="step2-screen" class="stage-section" hidden>
+      <div class="file-banner">
+        <div>
+          <strong id="active-filename">document.docx</strong>
+          <span id="active-filemeta" class="muted"></span>
+        </div>
+        <button type="button" id="change-file-btn" class="btn btn-secondary btn-sm">Chọn file khác</button>
+      </div>
+
+      <div class="workspace-grid">
+        <!-- LEFT COLUMN: STRUCTURE -->
+        <div class="col-left">
+          <!-- 1. HEADINGS -->
+          <div class="card">
+            <div class="card-head">
+              <h2>1. Đề mục <span id="heading-count" class="badge">0</span></h2>
+              <span class="hint">Tích chọn &amp; chỉnh cấp H1/H2/H3</span>
+            </div>
+            <div id="heading-list" class="item-list"></div>
+
+            <div class="search-add">
+              <input type="text" id="add-heading-search" placeholder="Tìm thêm đoạn đề mục bị sót..." />
+              <div id="add-heading-results" class="search-results" hidden></div>
+            </div>
+
+            <div class="context-box">
+              <div class="context-title">Văn bản xung quanh (bấm vào một đề mục để xem)</div>
+              <div id="context-preview" class="context-body muted">Chưa chọn đề mục nào.</div>
+            </div>
+          </div>
+
+          <!-- 2. TOC -->
+          <div class="card">
+            <div class="card-head">
+              <h2>2. Mục lục tự động</h2>
+            </div>
+            <label class="check-row">
+              <input type="checkbox" id="opt-toc" checked />
+              <span>Chèn Mục lục tự động (TOC)</span>
+            </label>
+            <div class="form-grid-2">
+              <label class="field">
+                <span>Số cấp hiển thị</span>
+                <select id="opt-toc-levels">
+                  <option value="3" selected>3 cấp (H1, H2, H3)</option>
+                  <option value="2">2 cấp (H1, H2)</option>
+                  <option value="1">1 cấp (H1)</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Vị trí chèn</span>
+                <select id="opt-toc-position">
+                  <option value="first_heading" selected>Trước đề mục đầu tiên</option>
+                  <option value="start">Đầu file</option>
+                </select>
+              </label>
+            </div>
+            <label class="check-row">
+              <input type="checkbox" id="opt-update-fields" checked />
+              <span>Bật tự động cập nhật số trang khi mở bằng Word</span>
+            </label>
+          </div>
+
+          <!-- 3. CAPTIONS & LISTS -->
+          <div class="card">
+            <div class="card-head">
+              <h2>3. Chú thích &amp; Danh mục Bảng/Hình <span id="caption-count" class="badge">0</span></h2>
+            </div>
+            <div id="caption-list" class="item-list compact"></div>
+
+            <div class="search-add">
+              <input type="text" id="add-caption-search" placeholder="Tìm thêm chú thích Bảng / Hình bị sót..." />
+              <div id="add-caption-results" class="search-results" hidden></div>
+            </div>
+
+            <div class="divider"></div>
+            <div class="check-group">
+              <label class="check-row">
+                <input type="checkbox" id="opt-list-table" />
+                <span>Chèn Danh mục bảng</span>
+              </label>
+              <label class="check-row">
+                <input type="checkbox" id="opt-list-figure" />
+                <span>Chèn Danh mục hình ảnh</span>
+              </label>
+              <label class="check-row">
+                <input type="checkbox" id="opt-list-chart" />
+                <span>Chèn Danh mục biểu đồ</span>
+              </label>
+            </div>
+            <div class="form-grid-2">
+              <label class="field">
+                <span>Vị trí danh mục</span>
+                <select id="opt-lists-position">
+                  <option value="after_toc" selected>Sau mục lục</option>
+                  <option value="before_toc">Trước mục lục</option>
+                </select>
+              </label>
+              <label class="check-row align-end">
+                <input type="checkbox" id="opt-lists-own-page" checked />
+                <span>Mỗi danh mục một trang riêng</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: FORMATTING OPTIONS -->
+        <div class="col-right">
+          <details class="option-card" open>
+            <summary>Kiểu định dạng có sẵn</summary>
+            <div class="option-body">
+              <label class="field">
+                <span>Chọn nhanh bộ chuẩn</span>
+                <select id="opt-preset">
+                  <option value="thesis" selected>Chuẩn luận văn / tiểu luận (Times New Roman 13, lề 3.5-2-2.5-2.5)</option>
+                  <option value="report">Báo cáo / tài liệu nội bộ (Calibri 12, giãn dòng 1.3)</option>
+                  <option value="custom">Tùy chỉnh</option>
+                </select>
+              </label>
+            </div>
+          </details>
+
+          <details class="option-card" open>
+            <summary>Font, cỡ chữ &amp; màu chữ</summary>
+            <div class="option-body">
+              <label class="check-row">
+                <input type="checkbox" id="opt-apply-font" checked />
+                <span>Áp dụng đồng bộ font toàn bài</span>
+              </label>
+              <div class="form-grid-3">
+                <label class="field">
+                  <span>Phông chữ</span>
+                  <select id="opt-font-name">
+                    <option value="Times New Roman" selected>Times New Roman</option>
+                    <option value="Arial">Arial</option>
+                    <option value="Calibri">Calibri</option>
+                    <option value="Cambria">Cambria</option>
+                    <option value="Tahoma">Tahoma</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Cỡ chữ (pt)</span>
+                  <input type="number" id="opt-font-size" value="13" min="8" max="24" step="0.5" />
+                </label>
+                <label class="field">
+                  <span>Màu chữ</span>
+                  <input type="color" id="opt-body-color" value="#000000" />
+                </label>
+              </div>
+            </div>
+          </details>
+
+          <details class="option-card" open>
+            <summary>Lề trang A4 (cm)</summary>
+            <div class="option-body">
+              <label class="check-row">
+                <input type="checkbox" id="opt-apply-margins" checked />
+                <span>Áp dụng khổ A4 &amp; căn lề chuẩn</span>
+              </label>
+              <div class="form-grid-4">
+                <label class="field"><span>Trái</span><input type="number" id="opt-margin-left" value="3.5" min="0.5" max="6" step="0.1" /></label>
+                <label class="field"><span>Phải</span><input type="number" id="opt-margin-right" value="2.0" min="0.5" max="6" step="0.1" /></label>
+                <label class="field"><span>Trên</span><input type="number" id="opt-margin-top" value="2.5" min="0.5" max="6" step="0.1" /></label>
+                <label class="field"><span>Dưới</span><input type="number" id="opt-margin-bottom" value="2.5" min="0.5" max="6" step="0.1" /></label>
+              </div>
+            </div>
+          </details>
+
+          <details class="option-card" open>
+            <summary>Đoạn văn &amp; Giãn dòng</summary>
+            <div class="option-body">
+              <label class="check-row">
+                <input type="checkbox" id="opt-apply-paragraph" checked />
+                <span>Áp dụng căn lề đoạn &amp; giãn dòng</span>
+              </label>
+              <div class="form-grid-2">
+                <label class="field">
+                  <span>Căn lề</span>
+                  <select id="opt-alignment">
+                    <option value="justify" selected>Đều hai bên (Justify)</option>
+                    <option value="left">Căn trái</option>
+                    <option value="center">Căn giữa</option>
+                    <option value="right">Căn phải</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Giãn dòng</span>
+                  <input type="number" id="opt-line-spacing" value="1.5" min="1.0" max="2.5" step="0.1" />
+                </label>
+              </div>
+              <div class="form-grid-3">
+                <label class="field"><span>Trước đoạn (pt)</span><input type="number" id="opt-space-before" value="0" min="0" max="36" /></label>
+                <label class="field"><span>Sau đoạn (pt)</span><input type="number" id="opt-space-after" value="6" min="0" max="36" /></label>
+                <label class="field"><span>Thụt đầu dòng (cm)</span><input type="number" id="opt-indent" value="1.27" min="0" max="3" step="0.01" /></label>
+              </div>
+              <label class="check-row">
+                <input type="checkbox" id="opt-keep-centered" checked />
+                <span>Giữ nguyên các đoạn đang căn giữa</span>
+              </label>
+            </div>
+          </details>
+
+          <details class="option-card">
+            <summary>Định dạng Đề mục (H1, H2, H3)</summary>
+            <div class="option-body">
+              <label class="check-row">
+                <input type="checkbox" id="opt-apply-heading-look" checked />
+                <span>Tùy chỉnh cỡ chữ, căn lề, in đậm cho đề mục</span>
+              </label>
+
+              <div class="h-config-row">
+                <strong>H1</strong>
+                <input type="number" id="h1-size" value="14" min="10" max="24" step="0.5" title="Cỡ chữ H1" />
+                <select id="h1-align">
+                  <option value="center" selected>Giữa</option>
+                  <option value="left">Trái</option>
+                  <option value="keep">Gốc</option>
+                </select>
+                <label><input type="checkbox" id="h1-bold" checked /> Đậm</label>
+                <label><input type="checkbox" id="h1-italic" /> Nghiêng</label>
+                <label><input type="checkbox" id="h1-upper" checked /> HOA</label>
+              </div>
+
+              <div class="h-config-row">
+                <strong>H2</strong>
+                <input type="number" id="h2-size" value="13" min="10" max="22" step="0.5" title="Cỡ chữ H2" />
+                <select id="h2-align">
+                  <option value="left" selected>Trái</option>
+                  <option value="center">Giữa</option>
+                  <option value="keep">Gốc</option>
+                </select>
+                <label><input type="checkbox" id="h2-bold" checked /> Đậm</label>
+                <label><input type="checkbox" id="h2-italic" /> Nghiêng</label>
+                <label><input type="checkbox" id="h2-upper" /> HOA</label>
+              </div>
+
+              <div class="h-config-row">
+                <strong>H3</strong>
+                <input type="number" id="h3-size" value="13" min="10" max="20" step="0.5" title="Cỡ chữ H3" />
+                <select id="h3-align">
+                  <option value="left" selected>Trái</option>
+                  <option value="center">Giữa</option>
+                  <option value="keep">Gốc</option>
+                </select>
+                <label><input type="checkbox" id="h3-bold" checked /> Đậm</label>
+                <label><input type="checkbox" id="h3-italic" checked /> Nghiêng</label>
+                <label><input type="checkbox" id="h3-upper" /> HOA</label>
+              </div>
+            </div>
+          </details>
+
+          <details class="option-card" open>
+            <summary>Ngắt trang &amp; Đánh số trang</summary>
+            <div class="option-body">
+              <label class="check-row">
+                <input type="checkbox" id="opt-apply-page-breaks" checked />
+                <span>Mỗi đề mục cấp 1 (H1) bắt đầu ở trang mới</span>
+              </label>
+              <div class="divider"></div>
+              <label class="check-row">
+                <input type="checkbox" id="opt-page-numbers" checked />
+                <span>Đánh số trang tự động</span>
+              </label>
+              <div class="form-grid-2">
+                <label class="field">
+                  <span>Bắt đầu đánh số từ</span>
+                  <select id="opt-pn-start">
+                    <option value="first_heading" selected>Từ đề mục đầu tiên (ẩn bìa/mục lục)</option>
+                    <option value="start">Từ đầu file</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Số bắt đầu</span>
+                  <input type="number" id="opt-pn-start-at" value="1" min="1" max="999" />
+                </label>
+              </div>
+              <div class="form-grid-3">
+                <label class="field">
+                  <span>Vị trí</span>
+                  <select id="opt-pn-vertical">
+                    <option value="footer" selected>Cuối trang</option>
+                    <option value="header">Đầu trang</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Căn lề</span>
+                  <select id="opt-pn-align">
+                    <option value="center" selected>Giữa</option>
+                    <option value="right">Phải</option>
+                    <option value="left">Trái</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Kiểu số</span>
+                  <select id="opt-pn-format">
+                    <option value="decimal" selected>1, 2, 3</option>
+                    <option value="roman">i, ii, iii</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+          </details>
+
+          <details class="option-card">
+            <summary>Quét lỗi trình bày &amp; Làm sạch file</summary>
+            <div class="option-body">
+              <label class="check-row">
+                <input type="checkbox" id="opt-clean-file" checked />
+                <span>Dọn file: xóa Enter thừa gây trang trắng, bỏ nền rác, sửa dấu cách kép</span>
+              </label>
+              <label class="check-row">
+                <input type="checkbox" id="opt-sort-refs" />
+                <span>Sắp xếp Tài liệu tham khảo theo thứ tự A–Z</span>
+              </label>
+              <div class="divider"></div>
+              <button type="button" id="scan-btn" class="btn btn-secondary btn-sm">Quét lỗi dấu cách &amp; dấu câu</button>
+              <div id="scan-output" class="scan-output" hidden></div>
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <!-- STICKY APPLY BAR -->
+      <div class="apply-bar">
+        <div id="apply-status" class="status-msg inline" role="status" aria-live="polite"></div>
+        <button type="button" id="apply-btn" class="btn btn-primary btn-lg">Áp dụng và tạo file</button>
+      </div>
+    </section>
+
+    <!-- STEP 3: DONE & DOWNLOAD -->
+    <section id="step3-screen" class="stage-section" hidden>
+      <div class="done-card">
+        <div class="done-icon" aria-hidden="true">✅</div>
+        <h2>File của bạn đã xử lý xong!</h2>
+        <p id="done-summary" class="subtitle">Bản đã chuẩn hóa sẵn sàng để tải về máy.</p>
+
+        <div id="done-stats" class="stats-row"></div>
+
+        <a id="download-link" class="btn btn-primary btn-lg" href="#" download>Tải file đã chuẩn hóa (.docx)</a>
+
+        <div class="guide-box">
+          <h3>Hướng dẫn cập nhật số trang Mục lục trong Microsoft Word</h3>
+          <ol>
+            <li>Nếu Word hiện thanh màu vàng <strong>Protected View</strong>, bấm <strong>Enable Editing</strong>.</li>
+            <li>Nếu Word hiện hộp thoại hỏi cập nhật trường (Update fields), chọn <strong>Yes</strong>.</li>
+            <li>Hoặc chuột phải vào vùng <strong>Mục lục</strong> → chọn <strong>Update Field</strong> → <strong>Update entire table</strong> (hoặc bấm <code>Ctrl + A</code> rồi nhấn <code>F9</code>).</li>
+          </ol>
+        </div>
+
+        <div class="done-actions">
+          <button type="button" id="back-to-edit-btn" class="btn btn-secondary">← Quay lại chỉnh tiếp</button>
+          <button type="button" id="start-new-btn" class="btn btn-secondary">Xử lý file khác</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
