@@ -3,22 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Chuẩn Hóa Word – Định Dạng Tiểu Luận Tự Động, Miễn Phí</title>
-  <meta name="description" content="Chuẩn hóa file Word (.docx) tự động: mục lục, danh mục bảng/hình, căn lề A4, phông chữ, giãn dòng, đánh số trang theo phần. Xử lý trực tiếp trên bộ nhớ, miễn phí." />
+  <title>TânSinhViên – Trình Bày Tiểu Luận Word Tự Động, Miễn Phí</title>
+  <meta name="description" content="TânSinhViên – Trình bày tiểu luận Word (.docx) tự động: mục lục, danh mục bảng/hình, căn lề A4, phông chữ, giãn dòng, đánh số trang theo phần. Miễn phí." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="icon" href="/static/avatar.jpg?v=2" type="image/jpeg" />
-  <link rel="stylesheet" href="/static/style.css?v=20261216" />
+  <link rel="stylesheet" href="/static/style.css?v=20261216c" />
 </head>
 <body>
   <header class="topbar">
     <div class="container topbar-inner">
       <div class="brand">
         <img src="/static/avatar.jpg" alt="TanSinhVien" class="brand-avatar" />
-        <div>
-          <div class="brand-name">Chuẩn Hóa Word</div>
-          <div class="brand-sub">Định dạng tiểu luận &amp; báo cáo tự động</div>
+        <div class="brand-text">
+          <img src="/static/logo-tansinhvien.png?v=1" alt="TânSinhViên" class="brand-logo" />
+          <div class="brand-sub">Tansinhvien - Mục lục Tự Động Word</div>
         </div>
       </div>
 
@@ -34,7 +34,8 @@
     <!-- STEP 1: UPLOAD -->
     <section id="step1-screen" class="stage-section">
       <div class="upload-card">
-        <h1>Chuẩn hóa file Word tự động</h1>
+        <img src="/static/logo-tansinhvien.png?v=1" alt="TânSinhViên" class="hero-logo" />
+        <h1>Trình bày Tiểu Luận Word Tự Động</h1>
         <p class="subtitle">
           Tải file <code>.docx</code> lên, kiểm tra đề mục &amp; chọn chuẩn định dạng, rồi tải về bản đã căn chỉnh gọn gàng.
         </p>
@@ -411,8 +412,61 @@
         </div>
       </div>
     </section>
+
+    <!-- FEEDBACK SECTION -->
+    <section id="feedback-section" class="feedback-card" aria-label="Góp ý kiến">
+      <div class="feedback-head">
+        <h2>Góp ý kiến &amp; Báo lỗi</h2>
+        <p class="muted">Ý kiến của bạn giúp TânSinhViên hoàn thiện công cụ trình bày tiểu luận tốt hơn mỗi ngày.</p>
+      </div>
+      <form id="feedback-form" class="feedback-form">
+        <div class="feedback-rating-row">
+          <span class="rating-label">Đánh giá:</span>
+          <div class="star-group" id="star-group" role="radiogroup" aria-label="Số sao đánh giá">
+            <button type="button" class="star-btn active" data-value="1" aria-label="1 sao">★</button>
+            <button type="button" class="star-btn active" data-value="2" aria-label="2 sao">★</button>
+            <button type="button" class="star-btn active" data-value="3" aria-label="3 sao">★</button>
+            <button type="button" class="star-btn active" data-value="4" aria-label="4 sao">★</button>
+            <button type="button" class="star-btn active" data-value="5" aria-label="5 sao">★</button>
+          </div>
+          <span id="rating-text" class="rating-text">5/5 sao</span>
+        </div>
+
+        <div class="form-grid-2">
+          <label class="field">
+            <span>Tên hoặc Trường (không bắt buộc)</span>
+            <input type="text" id="fb-name" placeholder="Ví dụ: Minh Anh - UFM" maxlength="80" />
+          </label>
+          <label class="field">
+            <span>Chủ đề</span>
+            <select id="fb-category">
+              <option value="Góp ý tính năng">Góp ý tính năng</option>
+              <option value="Báo lỗi định dạng">Báo lỗi định dạng</option>
+              <option value="Đánh giá trải nghiệm">Đánh giá trải nghiệm</option>
+              <option value="Khác">Khác</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Nội dung góp ý</span>
+          <textarea id="fb-message" rows="3" placeholder="Chia sẻ góp ý hoặc lỗi bạn gặp phải (ví dụ: mục lục, căn lề, đánh số trang...)..." required></textarea>
+        </label>
+
+        <div class="feedback-actions">
+          <div id="fb-status" class="status-msg inline" role="status" aria-live="polite"></div>
+          <button type="submit" id="fb-submit" class="btn btn-primary">Gửi góp ý</button>
+        </div>
+      </form>
+    </section>
   </main>
 
-  <script src="/static/app.js?v=20261216" defer></script>
+  <!-- FLOATING ZALO BUTTON -->
+  <a href="https://zalo.me/0934335181" target="_blank" rel="noopener noreferrer" class="zalo-float" aria-label="Liên hệ Zalo 0934.335.181">
+    <span class="zalo-badge">Zalo</span>
+    <span class="zalo-phone">0934.335.181</span>
+  </a>
+
+  <script src="/static/app.js?v=20261216c" defer></script>
 </body>
 </html>
