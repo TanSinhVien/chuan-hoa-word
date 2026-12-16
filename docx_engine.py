@@ -449,7 +449,7 @@ def _insert_cover_page(doc: Document, cover: dict[str, Any], font_name: str, bod
     grid.autofit = False
     _set_cover_table_borderless_fixed(grid)
 
-    zone_heights = [4.2, 4.6, 2.0, 5.4, 6.2, 1.8]  # Total = 24.2 cm (fits cleanly inside 1 A4 page)
+    zone_heights = [4.0, 4.4, 2.0, 5.2, 5.8, 1.8]  # Total = 23.2 cm (never spills onto a blank page 2)
     content_w = 16.0
     for row, h_cm in zip(grid.rows, zone_heights):
         _set_cover_row_exact_height(row, h_cm)
@@ -537,7 +537,7 @@ def _insert_cover_page(doc: Document, cover: dict[str, Any], font_name: str, bod
     info_tbl.autofit = False
     _set_cover_table_borderless_fixed(info_tbl)
 
-    col_widths = [1.8, 6.2, 8.0]  # Total = 16.0 cm
+    col_widths = [1.4, 6.6, 8.0]  # Total = 16.0 cm (keeps "GIẢNG VIÊN HƯỚNG DẪN:" on 1 line)
     for idx, (label, val) in enumerate(info_rows):
         row = info_tbl.rows[idx]
         for ci, w_cm in enumerate(col_widths):
@@ -554,17 +554,21 @@ def _insert_cover_page(doc: Document, cover: dict[str, Any], font_name: str, bod
     footer_text = ", ".join(footer_parts) if footer_parts else ""
     add_cell_p(c_footer, footer_text, size_pt=12.5, bold=True, after=2, use_first=True)
 
-    # Move the cover grid table to the very start of the document (right before `first_p`)
-    first_p._p.addprevious(grid._tbl)
+    # Move the cover grid table to the VERY START of <w:body> (index 0, BEFORE any <w:sdt> TOC!)
+    body = doc.element.body
+    body.remove(grid._tbl)
+    body.insert(0, grid._tbl)
 
-    # Add a tiny 1pt paragraph right after the grid table to hold Section 0's sectPr + double cover border
-    p_sec_end = _insert_paragraph_before(first_p, "", style="Normal")
-    _clear_paragraph_outline(doc, p_sec_end)
-    p_sec_end.paragraph_format.space_before = Pt(0)
-    p_sec_end.paragraph_format.space_after = Pt(0)
-    p_sec_end.paragraph_format.line_spacing = 1.0
-    _set_run_font(p_sec_end.add_run(""), cover_font, 1, body_color)
-
+    # Create a tiny 1pt trailing paragraph right after the cover grid table (index 1 of <w:body>)
+    # holding Section 0's sectPr + classic double cover border + nextPage break -> pushes TOC cleanly to Page 2!
+    p_sec_end_el = parse_xml(
+        f'<w:p {nsdecls("w")}>'
+        '<w:pPr>'
+        '<w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/>'
+        '<w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr>'
+        '</w:pPr>'
+        '</w:p>'
+    )
     cover_sectPr = copy.deepcopy(doc.sections[-1]._sectPr)
     for tag in ("w:headerReference", "w:footerReference", "w:pgNumType", "w:pgBorders", "w:pgMar"):
         for node in cover_sectPr.findall(qn(tag)):
@@ -593,8 +597,9 @@ def _insert_cover_page(doc: Document, cover: dict[str, Any], font_name: str, bod
         "</w:pgBorders>"
     )
     cover_sectPr.append(pg_borders)
-    p_sec_end._p.get_or_add_pPr().append(cover_sectPr)
-    first_p.paragraph_format.page_break_before = False
+    p_sec_end_el.find(qn("w:pPr")).append(cover_sectPr)
+    body.insert(1, p_sec_end_el)
+    # Note: Do NOT touch first_p.page_break_before here; TOC (<w:sdt>) sits at index 2 right after Section 0!
 
 
 def _insert_toc_sdt_before(anchor_p, title: str, instruction: str, placeholder: str,
@@ -1384,7 +1389,18 @@ def format_docx(data: bytes, options: dict[str, Any]) -> tuple[bytes, dict[str, 
             blocks_to_insert.append(toc_block)
         blocks_to_insert.extend(list_blocks)
 
+    # Remove tiny leading empty paragraphs before TOC so TOC sits right at top of Page 2 with zero blank pages
     if blocks_to_insert and anchor_p is not None:
+        body = doc.element.body
+        for child in list(body):
+            if child is anchor_p._p:
+                break
+            if child.tag == qn("w:p"):
+                has_text = "".join(child.itertext()).strip()
+                has_media = bool(child.xpath(".//*[local-name()='drawing' or local-name()='pict' or local-name()='sectPr']"))
+                if not has_text and not has_media:
+                    body.remove(child)
+
         if insert_toc:
             _remove_existing_tocs(doc)
         for b_idx, (title, instr, placeholder) in enumerate(blocks_to_insert):
