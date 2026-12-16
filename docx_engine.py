@@ -227,6 +227,62 @@ def _remove_existing_tocs(doc: Document) -> int:
     return removed
 
 
+def _insert_cover_page(doc: Document, cover: dict[str, Any], font_name: str, body_color: str = "#000000"):
+    """Insert a clean Vietnamese university cover page at the very beginning of the document."""
+    if not doc.paragraphs:
+        doc.add_paragraph("")
+    first_p = doc.paragraphs[0]
+
+    def add_line(text: str, size: float, bold: bool = False, italic: bool = False,
+                 align: WD_ALIGN_PARAGRAPH = WD_ALIGN_PARAGRAPH.CENTER,
+                 before: float = 0, after: float = 6, indent_cm: float = 0):
+        p = _insert_paragraph_before(first_p, text, style="Normal")
+        _clear_paragraph_outline(doc, p)
+        p.alignment = align
+        p.paragraph_format.space_before = Pt(before)
+        p.paragraph_format.space_after = Pt(after)
+        p.paragraph_format.line_spacing = 1.3
+        p.paragraph_format.first_line_indent = Cm(0)
+        if indent_cm > 0:
+            p.paragraph_format.left_indent = Cm(indent_cm)
+        for r in p.runs:
+            _set_run_font(r, font_name, size, body_color, bold=bold, italic=italic)
+        return p
+
+    school = str(cover.get("school", "")).strip()
+    faculty = str(cover.get("faculty", "")).strip()
+    subject = str(cover.get("subject", "")).strip()
+    advisor = str(cover.get("advisor", "")).strip()
+    student_id = str(cover.get("student_id", "")).strip()
+    city = str(cover.get("city", "")).strip()
+    date_str = str(cover.get("date", "")).strip()
+
+    if school:
+        add_line(school.upper(), 14, bold=True, before=6, after=4)
+    if faculty:
+        add_line(faculty.upper(), 13.5, bold=True, before=0, after=36)
+    else:
+        add_line("", 13, before=0, after=30)
+
+    add_line("TIỂU LUẬN", 22, bold=True, before=36, after=12)
+    if subject:
+        add_line(f"MÔN HỌC: {subject.upper()}", 15, bold=True, before=4, after=42)
+    else:
+        add_line("", 13, before=0, after=36)
+
+    if advisor:
+        add_line(f"Giảng viên hướng dẫn: {advisor}", 13, bold=False, align=WD_ALIGN_PARAGRAPH.LEFT, before=12, after=8, indent_cm=2.2)
+    if student_id:
+        add_line(f"Mã sinh viên: {student_id}", 13, bold=False, align=WD_ALIGN_PARAGRAPH.LEFT, before=4, after=8, indent_cm=2.2)
+
+    footer_parts = [p for p in (city, date_str) if p]
+    if footer_parts:
+        add_line(", ".join(footer_parts), 13, bold=True, italic=False, before=96, after=0)
+
+    # Start following content (TOC / Chapter 1) on a new page
+    first_p.paragraph_format.page_break_before = True
+
+
 def _add_toc_field(paragraph, instruction: str, placeholder: str, font_name: str = "Times New Roman"):
     """Insert a standards-compliant Word complex field (each fldChar/instrText in its own w:r)."""
     r_begin = paragraph.add_run()
@@ -968,6 +1024,16 @@ def format_docx(data: bytes, options: dict[str, Any]) -> tuple[bytes, dict[str, 
 
     if bool(options.get("update_fields", True)) and blocks_to_insert:
         _enable_update_fields_on_open(doc)
+
+    # 8b. Optional Cover Page (Mục 0. Trang Bìa)
+    cover_cfg = options.get("cover_page") or {}
+    if bool(cover_cfg.get("enabled", False)):
+        has_any_cover_val = any(
+            str(cover_cfg.get(k, "")).strip()
+            for k in ("school", "faculty", "subject", "advisor", "student_id", "city", "date")
+        )
+        if has_any_cover_val:
+            _insert_cover_page(doc, cover_cfg, font_name=font_name, body_color=body_color)
 
     # 9. Section-based Page Numbering
     if bool(options.get("page_numbers", True)):

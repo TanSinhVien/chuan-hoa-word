@@ -90,7 +90,7 @@ async def upload(file: UploadFile = File(...)):
     if len(raw) > MAX_FILE_SIZE:
         raise HTTPException(
             status_code=413,
-            detail="File vượt quá giới hạn 10 MB. Vui lòng nén bớt ảnh trong Word rồi thử lại.",
+            detail="File quá 10MB",
         )
     # Basic ZIP/DOCX signature check (PK..)
     if not raw.startswith(b"PK"):
