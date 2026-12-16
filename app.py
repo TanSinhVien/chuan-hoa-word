@@ -70,7 +70,10 @@ async def health():
 @app.get("/", response_class=HTMLResponse)
 async def index():
     html_path = BASE_DIR / "templates" / "index.html"
-    return HTMLResponse(content=html_path.read_text(encoding="utf-8"))
+    return HTMLResponse(
+        content=html_path.read_text(encoding="utf-8"),
+        headers={"Cache-Control": "no-cache, no-store, must-revalidate"},
+    )
 
 
 @app.post("/upload")
