@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="icon" href="/static/logo-tansinhvien.png?v=1" type="image/png" />
-  <link rel="stylesheet" href="/static/style.css?v=20261216k" />
+  <link rel="stylesheet" href="/static/style.css?v=20261216l" />
 </head>
 <body>
   <header class="topbar">
@@ -564,25 +564,37 @@
           <div class="service-grid">
             <div class="service-item price-card">
               <div class="service-tag">Gói Cơ Bản</div>
-              <h3>Căn chỉnh &amp; Mục lục chuẩn</h3>
-              <div class="price-val">Liên hệ Zalo</div>
-              <p class="muted">Chuẩn hóa toàn bộ lề A4, font chữ, mục lục, danh mục bảng hình và đánh số trang chuẩn trường.</p>
+              <h3>1 Chương Tiểu Luận</h3>
+              <div class="price-val">25K</div>
+              <ul class="price-features">
+                <li>Không dính Đạo văn, AI</li>
+                <li>Trình bày Word, số liệu, hình ảnh,...</li>
+              </ul>
             </div>
             <div class="service-item price-card featured">
-              <div class="service-tag">Phổ biến</div>
-              <h3>Hỗ trợ Tiểu luận Trọn gói</h3>
-              <div class="price-val">Liên hệ Zalo</div>
-              <p class="muted">Hỗ trợ đề cương, nội dung chuẩn học thuật, trích dẫn tài liệu và trình bày Word hoàn chỉnh.</p>
+              <div class="service-tag">Gói Trung Cấp · Phổ biến</div>
+              <h3>1 Bài Tiểu Luận (40–50 trang)</h3>
+              <div class="price-val">100K</div>
+              <ul class="price-features">
+                <li>Không dính Đạo văn, AI</li>
+                <li>Số liệu chính xác, hình ảnh minh họa</li>
+                <li>Biểu đồ phân tích số liệu</li>
+              </ul>
             </div>
             <div class="service-item price-card">
-              <div class="service-tag">Nâng cao</div>
-              <h3>Báo cáo Thực tập / NCKH</h3>
-              <div class="price-val">Liên hệ Zalo</div>
-              <p class="muted">Hỗ trợ xử lý số liệu, chạy mô hình và hoàn thiện bài theo yêu cầu giảng viên hướng dẫn.</p>
+              <div class="service-tag">Gói Cao Cấp</div>
+              <h3>1 Bài Tiểu Luận (40–50 trang)</h3>
+              <div class="price-val">175K</div>
+              <ul class="price-features">
+                <li>Không dính AI, Đạo văn</li>
+                <li>Số liệu chính xác, hình ảnh minh họa, biểu đồ phân tích số liệu</li>
+                <li>Chạy dữ liệu trên Mô hình lớn, ảnh quá trình xử lý dữ liệu, bảng số liệu gửi riêng,...</li>
+                <li>Hỗ trợ 1-1</li>
+              </ul>
             </div>
           </div>
           <div style="margin-top:18px;">
-            <a href="https://zalo.me/0934335181" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Nhắn Zalo 0934.335.181 nhận báo giá chi tiết</a>
+            <a href="https://zalo.me/0934335181" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Nhắn Zalo 0934.335.181 đặt bài &amp; tư vấn ngay</a>
           </div>
         </div>
       </div>
@@ -590,10 +602,31 @@
 
     <!-- TAB 2: CẨM NANG VIẾT LUẬN -->
     <section id="tab-guide" class="tab-panel" hidden>
-      <div class="info-card">
-        <div class="info-icon" aria-hidden="true">📚</div>
-        <h1>Cẩm Nang Viết Luận</h1>
-        <p class="subtitle">Chuyên mục tổng hợp kinh nghiệm viết tiểu luận, báo cáo thực tập &amp; khóa luận đang được cập nhật. Mời bạn quay lại sau nhé!</p>
+      <div class="guide-shell">
+        <div id="guide-list-view">
+          <div class="guide-hero">
+            <h1>Cẩm Nang Viết Luận Thực Chiến</h1>
+            <p class="subtitle">10 bài đúc kết kinh nghiệm thực tế về bố cục, chống đạo văn Turnitin, xóa dấu vết AI và kỹ thuật Word chuẩn giảng viên.</p>
+          </div>
+          <div id="guide-grid" class="guide-grid"></div>
+        </div>
+
+        <article id="guide-reader-view" class="guide-reader" hidden>
+          <button type="button" id="guide-back-btn" class="btn btn-secondary btn-sm">← Quay lại danh sách Cẩm Nang</button>
+          <div class="guide-reader-meta">
+            <span id="guide-reader-tag" class="service-tag"></span>
+            <span id="guide-reader-date" class="muted"></span>
+          </div>
+          <h1 id="guide-reader-title"></h1>
+          <div id="guide-reader-body" class="guide-reader-body"></div>
+          <div class="guide-reader-cta">
+            <p>Cần hỗ trợ chuẩn hóa Word tự động hoặc tư vấn bài tiểu luận 1-1?</p>
+            <div class="done-actions">
+              <button type="button" id="guide-try-tool-btn" class="btn btn-primary">Dùng Word Tự Động miễn phí</button>
+              <a href="https://zalo.me/0934335181" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">Nhắn Zalo 0934.335.181</a>
+            </div>
+          </div>
+        </article>
       </div>
     </section>
 
@@ -603,9 +636,9 @@
         <h1>Kênh Truyền Thông TânSinhViên</h1>
         <p class="subtitle">Theo dõi các kênh chính thức của TânSinhViên để xem mẹo làm Word và tiểu luận nhanh nhất.</p>
         <div class="social-grid">
-          <a href="#tiktok" class="social-card social-tiktok" target="_blank" rel="noopener noreferrer">
+          <a href="https://www.tiktok.com/@hoangtieuluan" class="social-card social-tiktok" target="_blank" rel="noopener noreferrer">
             <div class="social-badge">TikTok</div>
-            <div class="social-title">TikTok TânSinhViên</div>
+            <div class="social-title">@hoangtieuluan</div>
             <div class="social-desc">Video ngắn mẹo định dạng &amp; tiểu luận</div>
           </a>
           <a href="#facebook" class="social-card social-facebook" target="_blank" rel="noopener noreferrer">
@@ -700,6 +733,7 @@
     </div>
   </div>
 
-  <script src="/static/app.js?v=20261216k" defer></script>
+  <script src="/static/guides.js?v=20261216l" defer></script>
+  <script src="/static/app.js?v=20261216l" defer></script>
 </body>
 </html>
