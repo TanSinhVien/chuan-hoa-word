@@ -1,0 +1,526 @@
+(() => {
+  const MAX_BYTES = 10 * 1024 * 1024; // 10 MB
+
+  const state = {
+    fileId: null,
+    filename: "",
+    fileSize: 0,
+    paragraphs: [],       // All non-empty paragraphs from /analyze
+    headings: new Map(),  // id -> { id, text, level, selected }
+    captions: new Map(),  // id -> { id, text, type, selected }
+    selectedContextId: null,
+  };
+
+  // DOM refs
+  const pills = {
+    1: document.getElementById("pill-step1"),
+    2: document.getElementById("pill-step2"),
+    3: document.getElementById("pill-step3"),
+  };
+  const screens = {
+    1: document.getElementById("step1-screen"),
+    2: document.getElementById("step2-screen"),
+    3: document.getElementById("step3-screen"),
+  };
+
+  const dropzone = document.getElementById("dropzone");
+  const fileInput = document.getElementById("file-input");
+  const uploadStatus = document.getElementById("upload-status");
+
+  const activeFilename = document.getElementById("active-filename");
+  const activeFilemeta = document.getElementById("active-filemeta");
+  const headingListEl = document.getElementById("heading-list");
+  const headingCountEl = document.getElementById("heading-count");
+  const captionListEl = document.getElementById("caption-list");
+  const captionCountEl = document.getElementById("caption-count");
+  const contextPreviewEl = document.getElementById("context-preview");
+
+  const addHeadingSearch = document.getElementById("add-heading-search");
+  const addHeadingResults = document.getElementById("add-heading-results");
+  const addCaptionSearch = document.getElementById("add-caption-search");
+  const addCaptionResults = document.getElementById("add-caption-results");
+
+  const tocPosSelect = document.getElementById("opt-toc-position");
+  const pnStartSelect = document.getElementById("opt-pn-start");
+  const presetSelect = document.getElementById("opt-preset");
+
+  const scanBtn = document.getElementById("scan-btn");
+  const scanOutput = document.getElementById("scan-output");
+  const applyBtn = document.getElementById("apply-btn");
+  const applyStatus = document.getElementById("apply-status");
+
+  const downloadLink = document.getElementById("download-link");
+  const doneSummary = document.getElementById("done-summary");
+  const doneStats = document.getElementById("done-stats");
+
+  // Navigation
+  function goStep(step) {
+    [1, 2, 3].forEach((s) => {
+      screens[s].hidden = s !== step;
+      pills[s].classList.toggle("active", s === step);
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  Object.entries(pills).forEach(([stepNum, btn]) => {
+    btn.addEventListener("click", () => {
+      if (!btn.disabled) goStep(Number(stepNum));
+    });
+  });
+
+  document.getElementById("change-file-btn").addEventListener("click", () => goStep(1));
+  document.getElementById("back-to-edit-btn").addEventListener("click", () => goStep(2));
+  document.getElementById("start-new-btn").addEventListener("click", () => {
+    fileInput.value = "";
+    uploadStatus.textContent = "";
+    uploadStatus.className = "status-msg";
+    goStep(1);
+  });
+
+  // Upload handlers
+  dropzone.addEventListener("click", () => fileInput.click());
+  dropzone.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      fileInput.click();
+    }
+  });
+  dropzone.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    dropzone.classList.add("dragover");
+  });
+  dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+  dropzone.addEventListener("drop", (e) => {
+    e.preventDefault();
+    dropzone.classList.remove("dragover");
+    if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+  });
+  fileInput.addEventListener("change", () => {
+    if (fileInput.files.length) handleFile(fileInput.files[0]);
+  });
+
+  function setStatus(el, text, type = "") {
+    el.textContent = text;
+    el.className = `status-msg ${el.id === "apply-status" ? "inline " : ""}${type}`.trim();
+  }
+
+  function formatKB(bytes) {
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+  }
+
+  async function handleFile(file) {
+    if (!file.name.toLowerCase().endsWith(".docx")) {
+      setStatus(uploadStatus, "Chỉ hỗ trợ định dạng file Word (.docx).", "error");
+      return;
+    }
+    if (file.size > MAX_BYTES) {
+      setStatus(uploadStatus, `File nặng ${formatKB(file.size)}, vượt quá giới hạn 10 MB.`, "error");
+      return;
+    }
+
+    setStatus(uploadStatus, "Đang tải file lên và phân tích cấu trúc...");
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+
+      const upRes = await fetch("/upload", { method: "POST", body: fd });
+      const upData = await upRes.json();
+      if (!upRes.ok) throw new Error(upData.detail || "Lỗi tải file lên.");
+
+      const anRes = await fetch(`/analyze/${upData.file_id}`);
+      const anData = await anRes.json();
+      if (!anRes.ok) throw new Error(anData.detail || "Lỗi phân tích file.");
+
+      state.fileId = upData.file_id;
+      state.filename = upData.filename;
+      state.fileSize = upData.size;
+      state.paragraphs = anData.paragraphs || [];
+      state.headings.clear();
+      state.captions.clear();
+      state.selectedContextId = null;
+
+      state.paragraphs.forEach((p) => {
+        if (p.heading) {
+          state.headings.set(p.id, { id: p.id, text: p.text, level: p.level, selected: true });
+        }
+      });
+
+      (anData.captions || []).forEach((c) => {
+        state.captions.set(c.id, { id: c.id, text: c.text, type: c.type, selected: true });
+      });
+
+      activeFilename.textContent = state.filename;
+      activeFilemeta.textContent = ` · ${formatKB(state.fileSize)} · Cỡ chữ gốc: ${anData.body_size}pt · ${anData.total_tables} bảng`;
+
+      renderHeadings();
+      renderCaptions();
+      refreshDynamicSelects();
+      contextPreviewEl.textContent = "Bấm vào một đề mục bất kỳ để xem các đoạn văn xung quanh.";
+      scanOutput.hidden = true;
+      setStatus(uploadStatus, "", "");
+      setStatus(applyStatus, "", "");
+
+      pills[2].disabled = false;
+      pills[3].disabled = true;
+      goStep(2);
+    } catch (err) {
+      setStatus(uploadStatus, err.message || "Có lỗi xảy ra.", "error");
+    }
+  }
+
+  function renderHeadings() {
+    headingListEl.innerHTML = "";
+    const items = Array.from(state.headings.values()).sort((a, b) => a.id - b.id);
+    const activeCount = items.filter((i) => i.selected).length;
+    headingCountEl.textContent = String(activeCount);
+
+    if (!items.length) {
+      headingListEl.innerHTML = '<div class="empty-note">Chưa phát hiện đề mục nào. Dùng ô tìm kiếm bên dưới để thêm thủ công.</div>';
+      return;
+    }
+
+    items.forEach((item) => {
+      const row = document.createElement("div");
+      row.className = `item-row${state.selectedContextId === item.id ? " selected-row" : ""}`;
+
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = item.selected;
+      cb.addEventListener("change", (e) => {
+        e.stopPropagation();
+        item.selected = cb.checked;
+        headingCountEl.textContent = String(Array.from(state.headings.values()).filter((i) => i.selected).length);
+        refreshDynamicSelects();
+      });
+
+      const txt = document.createElement("div");
+      txt.className = "item-text";
+      txt.textContent = item.text;
+
+      const sel = document.createElement("select");
+      sel.className = "item-level-select";
+      [1, 2, 3].forEach((lvl) => {
+        const opt = document.createElement("option");
+        opt.value = String(lvl);
+        opt.textContent = `H${lvl}`;
+        if (item.level === lvl) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      sel.addEventListener("click", (e) => e.stopPropagation());
+      sel.addEventListener("change", () => {
+        item.level = Number(sel.value);
+        refreshDynamicSelects();
+      });
+
+      row.addEventListener("click", () => showContext(item.id));
+      row.append(cb, txt, sel);
+      headingListEl.appendChild(row);
+    });
+  }
+
+  function renderCaptions() {
+    captionListEl.innerHTML = "";
+    const items = Array.from(state.captions.values()).sort((a, b) => a.id - b.id);
+    const activeCount = items.filter((i) => i.selected).length;
+    captionCountEl.textContent = String(activeCount);
+
+    if (!items.length) {
+      captionListEl.innerHTML = '<div class="empty-note">Không phát hiện chú thích Bảng/Hình nào.</div>';
+      return;
+    }
+
+    const typeLabels = { table: "Bảng", figure: "Hình", chart: "Biểu đồ" };
+
+    items.forEach((item) => {
+      const row = document.createElement("div");
+      row.className = "item-row";
+
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = item.selected;
+      cb.addEventListener("change", () => {
+        item.selected = cb.checked;
+        captionCountEl.textContent = String(Array.from(state.captions.values()).filter((i) => i.selected).length);
+      });
+
+      const txt = document.createElement("div");
+      txt.className = "item-text";
+      txt.textContent = item.text;
+
+      const sel = document.createElement("select");
+      sel.className = "item-level-select";
+      Object.entries(typeLabels).forEach(([val, label]) => {
+        const opt = document.createElement("option");
+        opt.value = val;
+        opt.textContent = label;
+        if (item.type === val) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      sel.addEventListener("change", () => {
+        item.type = sel.value;
+      });
+
+      row.append(cb, txt, sel);
+      captionListEl.appendChild(row);
+    });
+  }
+
+  function showContext(paraId) {
+    state.selectedContextId = paraId;
+    renderHeadings();
+    const pos = state.paragraphs.findIndex((p) => p.id === paraId);
+    if (pos === -1) return;
+
+    const slice = state.paragraphs.slice(Math.max(0, pos - 1), Math.min(state.paragraphs.length, pos + 2));
+    contextPreviewEl.innerHTML = "";
+    slice.forEach((p) => {
+      const div = document.createElement("div");
+      if (p.id === paraId) div.className = "context-current";
+      div.textContent = p.text.length > 180 ? `${p.text.slice(0, 180)}…` : p.text;
+      contextPreviewEl.appendChild(div);
+    });
+  }
+
+  function refreshDynamicSelects() {
+    const h1s = Array.from(state.headings.values())
+      .filter((h) => h.selected && h.level === 1)
+      .sort((a, b) => a.id - b.id);
+
+    const prevToc = tocPosSelect.value;
+    tocPosSelect.innerHTML = `
+      <option value="first_heading">Trước đề mục đầu tiên</option>
+      <option value="start">Đầu file</option>
+    `;
+    h1s.forEach((h) => {
+      const opt = document.createElement("option");
+      opt.value = `before:${h.id}`;
+      opt.textContent = `Trước: ${h.text.slice(0, 42)}`;
+      tocPosSelect.appendChild(opt);
+    });
+    if (Array.from(tocPosSelect.options).some((o) => o.value === prevToc)) {
+      tocPosSelect.value = prevToc;
+    }
+
+    const prevPn = pnStartSelect.value;
+    pnStartSelect.innerHTML = `
+      <option value="first_heading">Từ đề mục đầu tiên (ẩn bìa/mục lục)</option>
+      <option value="start">Từ đầu file</option>
+    `;
+    h1s.forEach((h) => {
+      const opt = document.createElement("option");
+      opt.value = `from:${h.id}`;
+      opt.textContent = `Từ: ${h.text.slice(0, 42)}`;
+      pnStartSelect.appendChild(opt);
+    });
+    if (Array.from(pnStartSelect.options).some((o) => o.value === prevPn)) {
+      pnStartSelect.value = prevPn;
+    }
+  }
+
+  // Search to add missed heading / caption
+  function bindSearch(inputEl, resultsEl, existingMap, onPick) {
+    inputEl.addEventListener("input", () => {
+      const q = inputEl.value.trim().toLowerCase();
+      if (q.length < 2) {
+        resultsEl.hidden = true;
+        return;
+      }
+      const matches = state.paragraphs
+        .filter((p) => !existingMap.has(p.id) && p.text.toLowerCase().includes(q))
+        .slice(0, 10);
+
+      resultsEl.innerHTML = "";
+      if (!matches.length) {
+        resultsEl.innerHTML = '<div class="empty-note">Không tìm thấy đoạn phù hợp.</div>';
+      } else {
+        matches.forEach((m) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "search-result-btn";
+          btn.textContent = m.text.length > 120 ? `${m.text.slice(0, 120)}…` : m.text;
+          btn.addEventListener("click", () => {
+            onPick(m);
+            inputEl.value = "";
+            resultsEl.hidden = true;
+          });
+          resultsEl.appendChild(btn);
+        });
+      }
+      resultsEl.hidden = false;
+    });
+  }
+
+  bindSearch(addHeadingSearch, addHeadingResults, state.headings, (p) => {
+    state.headings.set(p.id, { id: p.id, text: p.text, level: p.level || 2, selected: true });
+    renderHeadings();
+    refreshDynamicSelects();
+  });
+
+  bindSearch(addCaptionSearch, addCaptionResults, state.captions, (p) => {
+    const lower = p.text.toLowerCase();
+    const type = lower.startsWith("bảng") ? "table" : lower.startsWith("biểu đồ") ? "chart" : "figure";
+    state.captions.set(p.id, { id: p.id, text: p.text, type, selected: true });
+    renderCaptions();
+  });
+
+  // Presets
+  presetSelect.addEventListener("change", () => {
+    if (presetSelect.value === "thesis") {
+      document.getElementById("opt-font-name").value = "Times New Roman";
+      document.getElementById("opt-font-size").value = "13";
+      document.getElementById("opt-margin-left").value = "3.5";
+      document.getElementById("opt-margin-right").value = "2.0";
+      document.getElementById("opt-margin-top").value = "2.5";
+      document.getElementById("opt-margin-bottom").value = "2.5";
+      document.getElementById("opt-line-spacing").value = "1.5";
+      document.getElementById("opt-indent").value = "1.27";
+    } else if (presetSelect.value === "report") {
+      document.getElementById("opt-font-name").value = "Calibri";
+      document.getElementById("opt-font-size").value = "12";
+      document.getElementById("opt-margin-left").value = "2.5";
+      document.getElementById("opt-margin-right").value = "2.0";
+      document.getElementById("opt-margin-top").value = "2.0";
+      document.getElementById("opt-margin-bottom").value = "2.0";
+      document.getElementById("opt-line-spacing").value = "1.3";
+      document.getElementById("opt-indent").value = "0";
+    }
+  });
+
+  // Scan errors
+  scanBtn.addEventListener("click", async () => {
+    if (!state.fileId) return;
+    scanBtn.disabled = true;
+    scanBtn.textContent = "Đang quét...";
+    try {
+      const res = await fetch(`/scan/${state.fileId}`, { method: "POST" });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || "Lỗi khi quét.");
+
+      scanOutput.hidden = false;
+      if (!data.count) {
+        scanOutput.innerHTML = '<div style="color:#16a34a;font-weight:600;">Không phát hiện lỗi dấu cách hoặc dấu câu!</div>';
+      } else {
+        scanOutput.innerHTML = `<div style="font-weight:700;margin-bottom:6px;">Phát hiện ${data.count} điểm cần lưu ý:</div>` +
+          data.issues.map((i) => `<div class="scan-item"><strong>${i.type}:</strong> ${escapeHtml(i.snippet)}</div>`).join("");
+      }
+    } catch (err) {
+      scanOutput.hidden = false;
+      scanOutput.innerHTML = `<div style="color:#dc2626;">${escapeHtml(err.message)}</div>`;
+    } finally {
+      scanBtn.disabled = false;
+      scanBtn.textContent = "Quét lỗi dấu cách & dấu câu";
+    }
+  });
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  }
+
+  // Apply formatting
+  applyBtn.addEventListener("click", async () => {
+    if (!state.fileId) return;
+    applyBtn.disabled = true;
+    setStatus(applyStatus, "Đang chuẩn hóa file Word...");
+
+    const payload = {
+      file_id: state.fileId,
+      headings: Array.from(state.headings.values())
+        .filter((h) => h.selected)
+        .map((h) => ({ id: h.id, level: h.level })),
+      captions: Array.from(state.captions.values())
+        .filter((c) => c.selected)
+        .map((c) => ({ id: c.id, type: c.type })),
+      toc: document.getElementById("opt-toc").checked,
+      toc_levels: Number(document.getElementById("opt-toc-levels").value),
+      toc_position: tocPosSelect.value,
+      update_fields: document.getElementById("opt-update-fields").checked,
+      list_table: document.getElementById("opt-list-table").checked,
+      list_figure: document.getElementById("opt-list-figure").checked,
+      list_chart: document.getElementById("opt-list-chart").checked,
+      lists_position: document.getElementById("opt-lists-position").value,
+      lists_own_page: document.getElementById("opt-lists-own-page").checked,
+      apply_font: document.getElementById("opt-apply-font").checked,
+      font_name: document.getElementById("opt-font-name").value,
+      font_size: Number(document.getElementById("opt-font-size").value),
+      body_color: document.getElementById("opt-body-color").value,
+      apply_margins: document.getElementById("opt-apply-margins").checked,
+      margin_left: Number(document.getElementById("opt-margin-left").value),
+      margin_right: Number(document.getElementById("opt-margin-right").value),
+      margin_top: Number(document.getElementById("opt-margin-top").value),
+      margin_bottom: Number(document.getElementById("opt-margin-bottom").value),
+      apply_paragraph: document.getElementById("opt-apply-paragraph").checked,
+      alignment: document.getElementById("opt-alignment").value,
+      line_spacing: Number(document.getElementById("opt-line-spacing").value),
+      para_space_before: Number(document.getElementById("opt-space-before").value),
+      para_space_after: Number(document.getElementById("opt-space-after").value),
+      first_line_indent: Number(document.getElementById("opt-indent").value),
+      keep_centered: document.getElementById("opt-keep-centered").checked,
+      apply_heading_look: document.getElementById("opt-apply-heading-look").checked,
+      heading_styles: {
+        "1": {
+          size: Number(document.getElementById("h1-size").value),
+          align: document.getElementById("h1-align").value,
+          bold: document.getElementById("h1-bold").checked,
+          italic: document.getElementById("h1-italic").checked,
+          upper: document.getElementById("h1-upper").checked,
+          color: document.getElementById("opt-body-color").value,
+        },
+        "2": {
+          size: Number(document.getElementById("h2-size").value),
+          align: document.getElementById("h2-align").value,
+          bold: document.getElementById("h2-bold").checked,
+          italic: document.getElementById("h2-italic").checked,
+          upper: document.getElementById("h2-upper").checked,
+          color: document.getElementById("opt-body-color").value,
+        },
+        "3": {
+          size: Number(document.getElementById("h3-size").value),
+          align: document.getElementById("h3-align").value,
+          bold: document.getElementById("h3-bold").checked,
+          italic: document.getElementById("h3-italic").checked,
+          upper: document.getElementById("h3-upper").checked,
+          color: document.getElementById("opt-body-color").value,
+        },
+      },
+      apply_page_breaks: document.getElementById("opt-apply-page-breaks").checked,
+      h1_new_page: document.getElementById("opt-apply-page-breaks").checked,
+      page_numbers: document.getElementById("opt-page-numbers").checked,
+      pn_start: pnStartSelect.value,
+      pn_start_at: Number(document.getElementById("opt-pn-start-at").value),
+      page_number_vertical: document.getElementById("opt-pn-vertical").value,
+      page_number_align: document.getElementById("opt-pn-align").value,
+      page_number_format: document.getElementById("opt-pn-format").value,
+      clean_file: document.getElementById("opt-clean-file").checked,
+      sort_references: document.getElementById("opt-sort-refs").checked,
+    };
+
+    try {
+      const res = await fetch("/apply", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || "Lỗi xử lý file.");
+
+      downloadLink.href = data.download_url;
+      doneSummary.textContent = `Đã chuẩn hóa xong file "${state.filename}".`;
+      const st = data.stats || {};
+      doneStats.innerHTML = [
+        `${st.headings_applied || 0} đề mục`,
+        `${st.captions_applied || 0} chú thích bảng/hình`,
+        `${st.tables_styled || 0} bảng đã căn chỉnh`,
+        `${st.blanks_removed || 0} dòng trống thừa đã dọn`,
+      ].map((t) => `<span class="stat-chip">${t}</span>`).join("");
+
+      pills[3].disabled = false;
+      setStatus(applyStatus, "", "");
+      goStep(3);
+    } catch (err) {
+      setStatus(applyStatus, err.message || "Có lỗi xảy ra.", "error");
+    } finally {
+      applyBtn.disabled = false;
+    }
+  });
+})();
