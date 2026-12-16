@@ -1217,9 +1217,158 @@ input:focus, select:focus, button:focus-visible {
 }
 
 .price-val {
-  font-size: 18px;
+  font-size: 26px;
   font-weight: 800;
   color: var(--primary);
+  line-height: 1.15;
+}
+
+.price-features {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  font-size: 13px;
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  line-height: 1.45;
+}
+
+/* Cẩm Nang Viết Luận */
+.guide-shell {
+  max-width: 1020px;
+  margin: 0 auto;
+}
+
+.guide-hero {
+  text-align: center;
+  margin-bottom: 22px;
+}
+
+.guide-hero h1 {
+  margin: 0 0 8px;
+  font-size: 26px;
+}
+
+.guide-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.guide-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px 20px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  color: var(--text);
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.guide-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--primary);
+  box-shadow: 0 8px 22px rgba(37, 99, 235, 0.1);
+}
+
+.guide-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.guide-date {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.guide-card h3 {
+  margin: 2px 0 0;
+  font-size: 15.5px;
+  line-height: 1.4;
+  color: var(--text);
+}
+
+.guide-card p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.guide-readmore {
+  margin-top: auto;
+  padding-top: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.guide-reader {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px 32px;
+  box-shadow: var(--shadow);
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+.guide-reader-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0 8px;
+  flex-wrap: wrap;
+}
+
+.guide-reader h1 {
+  margin: 0 0 18px;
+  font-size: 22px;
+  line-height: 1.35;
+}
+
+.guide-reader-body {
+  font-size: 14.5px;
+  line-height: 1.75;
+  color: var(--text);
+}
+
+.guide-reader-body ul, .guide-reader-body ol {
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.guide-reader-body code {
+  background: #f1f5f9;
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-size: 13px;
+}
+
+.guide-reader-cta {
+  margin-top: 26px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+  text-align: center;
+}
+
+.guide-reader-cta p {
+  margin: 0 0 12px;
+  font-weight: 600;
+  font-size: 14px;
 }
 
 .social-grid {
@@ -1372,8 +1521,11 @@ input:focus, select:focus, button:focus-visible {
 }
 
 @media (max-width: 860px) {
-  .workspace-grid, .social-grid, .service-grid {
+  .workspace-grid, .social-grid, .service-grid, .guide-grid {
     grid-template-columns: 1fr;
+  }
+  .guide-reader {
+    padding: 20px 18px;
   }
   .preview-col {
     position: static;

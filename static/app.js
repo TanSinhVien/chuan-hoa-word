@@ -760,6 +760,55 @@
     if (e.key === "Escape" && donateModal && !donateModal.hidden) closeDonate();
   });
 
+  // Render 10 Cẩm Nang Viết Luận articles (from /static/guides.js)
+  const guideGrid = document.getElementById("guide-grid");
+  const guideListView = document.getElementById("guide-list-view");
+  const guideReaderView = document.getElementById("guide-reader-view");
+  const guideBackBtn = document.getElementById("guide-back-btn");
+  const guideTryToolBtn = document.getElementById("guide-try-tool-btn");
+
+  function openGuideArticle(article) {
+    if (!guideListView || !guideReaderView) return;
+    document.getElementById("guide-reader-tag").textContent = article.tag;
+    document.getElementById("guide-reader-date").textContent = `Đăng ngày ${article.date}`;
+    document.getElementById("guide-reader-title").textContent = article.title;
+    document.getElementById("guide-reader-body").innerHTML = article.content;
+    guideListView.hidden = true;
+    guideReaderView.hidden = false;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  if (guideGrid && Array.isArray(window.CAM_NANG_ARTICLES)) {
+    window.CAM_NANG_ARTICLES.forEach((art) => {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "guide-card";
+      card.innerHTML = `
+        <div class="guide-card-top">
+          <span class="service-tag">${escapeHtml(art.tag)}</span>
+          <span class="guide-date">🕒 ${escapeHtml(art.date)}</span>
+        </div>
+        <h3>${escapeHtml(art.title)}</h3>
+        <p>${escapeHtml(art.excerpt)}</p>
+        <div class="guide-readmore">Đọc chi tiết →</div>
+      `;
+      card.addEventListener("click", () => openGuideArticle(art));
+      guideGrid.appendChild(card);
+    });
+  }
+
+  if (guideBackBtn && guideListView && guideReaderView) {
+    guideBackBtn.addEventListener("click", () => {
+      guideReaderView.hidden = true;
+      guideListView.hidden = false;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
+
+  if (guideTryToolBtn) {
+    guideTryToolBtn.addEventListener("click", () => switchTab("word"));
+  }
+
   // Feedback star rating & form submission
   let currentRating = 5;
   const starBtns = Array.from(document.querySelectorAll("#star-group .star-btn"));
