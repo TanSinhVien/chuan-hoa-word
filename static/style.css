@@ -73,6 +73,28 @@ body {
   box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
 }
 
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.brand-logo {
+  height: 24px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
+
+.hero-logo {
+  height: 44px;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto 14px;
+}
+
 .brand-name {
   font-weight: 700;
   font-size: 16px;
@@ -453,7 +475,8 @@ body {
 
 input[type="text"],
 input[type="number"],
-select {
+select,
+textarea {
   width: 100%;
   padding: 8px 10px;
   border: 1px solid var(--border-strong);
@@ -462,6 +485,11 @@ select {
   font-family: inherit;
   color: var(--text);
   background: #fff;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 78px;
 }
 
 select.item-level-select {
@@ -701,6 +729,130 @@ input:focus, select:focus, button:focus-visible {
   flex-wrap: wrap;
 }
 
+/* Feedback Card */
+.feedback-card {
+  max-width: 680px;
+  margin: 32px auto 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px 28px;
+  box-shadow: var(--shadow);
+}
+
+.feedback-head h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.feedback-head p {
+  margin: 0 0 16px;
+}
+
+.feedback-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.feedback-rating-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.rating-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.star-group {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.star-btn {
+  background: transparent;
+  border: none;
+  font-size: 22px;
+  line-height: 1;
+  color: #cbd5e1;
+  cursor: pointer;
+  padding: 2px;
+  transition: transform 0.12s ease, color 0.12s ease;
+}
+
+.star-btn.active {
+  color: #f59e0b;
+}
+
+.star-btn:hover {
+  transform: scale(1.15);
+}
+
+.rating-text {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.feedback-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+/* Floating Zalo Button */
+@keyframes zaloPulse {
+  0% { box-shadow: 0 4px 16px rgba(0, 104, 255, 0.35), 0 0 0 0 rgba(0, 104, 255, 0.45); }
+  70% { box-shadow: 0 4px 16px rgba(0, 104, 255, 0.35), 0 0 0 12px rgba(0, 104, 255, 0); }
+  100% { box-shadow: 0 4px 16px rgba(0, 104, 255, 0.35), 0 0 0 0 rgba(0, 104, 255, 0); }
+}
+
+.zalo-float {
+  position: fixed;
+  right: 20px;
+  bottom: 22px;
+  z-index: 45;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px 9px 10px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #0068ff 0%, #0088ff 100%);
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 14px;
+  box-shadow: 0 4px 16px rgba(0, 104, 255, 0.35);
+  animation: zaloPulse 2.4s infinite;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.zalo-float:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+}
+
+.zalo-badge {
+  background: #ffffff;
+  color: #0068ff;
+  font-weight: 800;
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  line-height: 1;
+}
+
+.zalo-phone {
+  letter-spacing: 0.2px;
+}
+
 @media (max-width: 860px) {
   .workspace-grid {
     grid-template-columns: 1fr;
@@ -708,7 +860,13 @@ input:focus, select:focus, button:focus-visible {
   .form-grid-4 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .upload-card, .done-card {
+  .upload-card, .done-card, .feedback-card {
     padding: 24px 18px;
+  }
+  .zalo-float {
+    right: 12px;
+    bottom: 14px;
+    padding: 8px 13px 8px 8px;
+    font-size: 13px;
   }
 }

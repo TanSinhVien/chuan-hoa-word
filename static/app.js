@@ -523,4 +523,58 @@
       applyBtn.disabled = false;
     }
   });
+
+  // Feedback star rating & form submission
+  let currentRating = 5;
+  const starBtns = Array.from(document.querySelectorAll("#star-group .star-btn"));
+  const ratingText = document.getElementById("rating-text");
+  const fbForm = document.getElementById("feedback-form");
+  const fbStatus = document.getElementById("fb-status");
+  const fbSubmit = document.getElementById("fb-submit");
+
+  function renderStars(val) {
+    currentRating = val;
+    starBtns.forEach((btn) => {
+      btn.classList.toggle("active", Number(btn.dataset.value) <= val);
+    });
+    if (ratingText) ratingText.textContent = `${val}/5 sao`;
+  }
+
+  starBtns.forEach((btn) => {
+    btn.addEventListener("click", () => renderStars(Number(btn.dataset.value)));
+  });
+
+  if (fbForm) {
+    fbForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const msgEl = document.getElementById("fb-message");
+      const message = msgEl.value.trim();
+      if (!message) {
+        setStatus(fbStatus, "Vui lòng nhập nội dung góp ý.", "error");
+        return;
+      }
+      fbSubmit.disabled = true;
+      setStatus(fbStatus, "Đang gửi góp ý...");
+      try {
+        const res = await fetch("/feedback", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            rating: currentRating,
+            name: document.getElementById("fb-name").value.trim(),
+            category: document.getElementById("fb-category").value,
+            message,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Không thể gửi góp ý.");
+        msgEl.value = "";
+        setStatus(fbStatus, "Cảm ơn bạn đã góp ý cho TânSinhViên!", "ok");
+      } catch (err) {
+        setStatus(fbStatus, err.message || "Có lỗi xảy ra.", "error");
+      } finally {
+        fbSubmit.disabled = false;
+      }
+    });
+  }
 })();
