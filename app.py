@@ -6,8 +6,11 @@ Designed to run smoothly on Render Free Tier (512 MB RAM, in-memory TTL store).
 from __future__ import annotations
 
 import io
+import json
+import os
 import time
 import urllib.parse
+import urllib.request
 import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -162,14 +165,27 @@ async def download(file_id: str):
     )
 
 
+def _post_to_gsheet(webhook_url: str, item: dict[str, Any]) -> None:
+    req = urllib.request.Request(
+        webhook_url,
+        data=json.dumps(item, ensure_ascii=False).encode("utf-8"),
+        headers={"Content-Type": "application/json; charset=utf-8"},
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=10) as resp:
+        resp.read()
+
+
 @app.post("/feedback")
 async def submit_feedback(request: Request):
     data: dict[str, Any] = await request.json()
     message = str(data.get("message", "")).strip()
     if not message:
         raise HTTPException(status_code=400, detail="Vui lòng nhập nội dung góp ý.")
+    # Vietnam time (UTC+7)
+    vn_time = time.strftime("%d/%m/%Y %H:%M:%S", time.gmtime(time.time() + 7 * 3600))
     item = {
-        "time": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "time": vn_time,
         "rating": int(data.get("rating", 5)),
         "name": str(data.get("name", "")).strip()[:80] or "Ẩn danh",
         "category": str(data.get("category", "Góp ý chung")).strip()[:60],
@@ -179,4 +195,14 @@ async def submit_feedback(request: Request):
     if len(_FEEDBACK_LOG) > 100:
         _FEEDBACK_LOG.pop(0)
     print(f"[FEEDBACK] {item['time']} | {item['rating']}* | {item['category']} | {item['name']}: {item['message']}", flush=True)
-    return {"status": "ok"}
+
+    webhook_url = os.environ.get("GSHEET_WEBHOOK_URL", "").strip()
+    sheet_saved = False
+    if webhook_url:
+        try:
+            _post_to_gsheet(webhook_url, item)
+            sheet_saved = True
+        except Exception as exc:
+            print(f"[FEEDBACK_GSHEET_ERROR] {exc}", flush=True)
+
+    return {"status": "ok", "sheet_saved": sheet_saved}
