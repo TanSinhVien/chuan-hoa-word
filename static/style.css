@@ -274,7 +274,7 @@ body {
 
 .workspace-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
   gap: 20px;
   align-items: start;
 }
@@ -283,7 +283,12 @@ body {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
+}
+
+.preview-col {
+  position: sticky;
+  top: 76px;
 }
 
 /* Cards & Accordions */
@@ -485,12 +490,23 @@ body {
   background: #ffffff;
   border: 1px solid #cbd5e1;
   border-radius: 6px;
-  padding: 18px 20px;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  padding: 24px 26px;
+  box-shadow: 0 3px 14px rgba(15, 23, 42, 0.08);
   font-family: "Times New Roman", Times, Georgia, serif;
   color: #0f172a;
   max-height: 260px;
   overflow-y: auto;
+}
+
+.toc-paper-full {
+  min-height: 480px;
+  max-height: calc(100vh - 200px);
+}
+
+.toc-extra-block {
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px dashed #cbd5e1;
 }
 
 .toc-paper-title {
@@ -1330,6 +1346,13 @@ input:focus, select:focus, button:focus-visible {
 @media (max-width: 860px) {
   .workspace-grid, .social-grid, .service-grid {
     grid-template-columns: 1fr;
+  }
+  .preview-col {
+    position: static;
+  }
+  .toc-paper-full {
+    min-height: 260px;
+    max-height: 360px;
   }
   .form-grid-4 {
     grid-template-columns: repeat(2, minmax(0, 1fr));

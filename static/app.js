@@ -44,7 +44,16 @@
   const tocCheckbox = document.getElementById("opt-toc");
   const tocLevelsSelect = document.getElementById("opt-toc-levels");
   const tocPreviewWrap = document.getElementById("toc-preview-wrap");
+  const tocPreviewPaper = document.getElementById("toc-preview-paper");
   const tocPreviewLines = document.getElementById("toc-preview-lines");
+  const tocPreviewExtras = document.getElementById("toc-preview-extras");
+  const tocPreviewCount = document.getElementById("toc-preview-count");
+  const tocPreviewMeta = document.getElementById("toc-preview-meta");
+  const fontNameSelect = document.getElementById("opt-font-name");
+  const fontSizeInput = document.getElementById("opt-font-size");
+  const listTableCb = document.getElementById("opt-list-table");
+  const listFigureCb = document.getElementById("opt-list-figure");
+  const listChartCb = document.getElementById("opt-list-chart");
   const pnStartSelect = document.getElementById("opt-pn-start");
   const presetSelect = document.getElementById("opt-preset");
 
@@ -270,42 +279,100 @@
   function renderTocPreview() {
     if (!tocPreviewWrap || !tocPreviewLines) return;
     const enabled = tocCheckbox ? tocCheckbox.checked : true;
-    tocPreviewWrap.hidden = !enabled;
-    if (!enabled) return;
+    const fontName = fontNameSelect ? fontNameSelect.value : "Times New Roman";
+    const fontSize = fontSizeInput ? fontSizeInput.value : "13";
+
+    if (tocPreviewPaper) {
+      tocPreviewPaper.style.fontFamily = `"${fontName}", "Times New Roman", serif`;
+    }
+    if (tocPreviewMeta) {
+      tocPreviewMeta.textContent = `${fontName} ${fontSize}pt · A4`;
+    }
 
     const maxLevel = tocLevelsSelect ? Number(tocLevelsSelect.value) : 3;
     const selected = Array.from(state.headings.values())
       .filter((h) => h.selected && h.level <= maxLevel)
       .sort((a, b) => a.id - b.id);
 
-    tocPreviewLines.innerHTML = "";
-    if (!selected.length) {
-      tocPreviewLines.innerHTML = '<div class="empty-note" style="font-family:inherit;">Chưa có đề mục nào được chọn để hiển thị trong Mục lục.</div>';
-      return;
+    if (tocPreviewCount) {
+      tocPreviewCount.textContent = String(enabled ? selected.length : 0);
     }
 
-    selected.forEach((h, i) => {
-      const row = document.createElement("div");
-      row.className = `toc-line lvl-${h.level}`;
+    tocPreviewLines.innerHTML = "";
+    if (!enabled) {
+      tocPreviewLines.innerHTML = '<div class="empty-note" style="font-family:inherit;">Đang tắt chèn Mục lục tự động. Tích chọn ở mục 2 để bật lại.</div>';
+    } else if (!selected.length) {
+      tocPreviewLines.innerHTML = '<div class="empty-note" style="font-family:inherit;">Chưa có đề mục nào được chọn để hiển thị trong Mục lục.</div>';
+    } else {
+      selected.forEach((h, i) => {
+        const row = document.createElement("div");
+        row.className = `toc-line lvl-${h.level}`;
 
-      const textSpan = document.createElement("span");
-      textSpan.className = "toc-line-text";
-      textSpan.textContent = h.text;
+        const textSpan = document.createElement("span");
+        textSpan.className = "toc-line-text";
+        textSpan.textContent = h.text;
 
-      const dots = document.createElement("span");
-      dots.className = "toc-line-dots";
+        const dots = document.createElement("span");
+        dots.className = "toc-line-dots";
 
-      const pageSpan = document.createElement("span");
-      pageSpan.className = "toc-line-page";
-      pageSpan.textContent = String(i + 1);
+        const pageSpan = document.createElement("span");
+        pageSpan.className = "toc-line-page";
+        pageSpan.textContent = String(i + 1);
 
-      row.append(textSpan, dots, pageSpan);
-      tocPreviewLines.appendChild(row);
-    });
+        row.append(textSpan, dots, pageSpan);
+        tocPreviewLines.appendChild(row);
+      });
+    }
+
+    // Optional live preview for Danh mục bảng / hình ảnh / biểu đồ
+    if (tocPreviewExtras) {
+      tocPreviewExtras.innerHTML = "";
+      const caps = Array.from(state.captions.values()).filter((c) => c.selected).sort((a, b) => a.id - b.id);
+      const sections = [
+        { show: listTableCb && listTableCb.checked, type: "table", title: "DANH MỤC BẢNG" },
+        { show: listFigureCb && listFigureCb.checked, type: "figure", title: "DANH MỤC HÌNH ẢNH" },
+        { show: listChartCb && listChartCb.checked, type: "chart", title: "DANH MỤC BIỂU ĐỒ" },
+      ];
+      sections.forEach((sec) => {
+        if (!sec.show) return;
+        const matched = caps.filter((c) => c.type === sec.type);
+        const block = document.createElement("div");
+        block.className = "toc-extra-block";
+        const heading = document.createElement("div");
+        heading.className = "toc-paper-title";
+        heading.textContent = sec.title;
+        block.appendChild(heading);
+
+        const listDiv = document.createElement("div");
+        listDiv.className = "toc-paper-lines";
+        if (!matched.length) {
+          listDiv.innerHTML = '<div class="empty-note" style="font-family:inherit;">Chưa có chú thích nào thuộc mục này.</div>';
+        } else {
+          matched.forEach((c, idx) => {
+            const row = document.createElement("div");
+            row.className = "toc-line lvl-2";
+            row.style.paddingLeft = "0";
+            const ts = document.createElement("span");
+            ts.className = "toc-line-text";
+            ts.textContent = c.text;
+            const d = document.createElement("span");
+            d.className = "toc-line-dots";
+            const pg = document.createElement("span");
+            pg.className = "toc-line-page";
+            pg.textContent = String(idx + 2);
+            row.append(ts, d, pg);
+            listDiv.appendChild(row);
+          });
+        }
+        block.appendChild(listDiv);
+        tocPreviewExtras.appendChild(block);
+      });
+    }
   }
 
-  if (tocCheckbox) tocCheckbox.addEventListener("change", renderTocPreview);
-  if (tocLevelsSelect) tocLevelsSelect.addEventListener("change", renderTocPreview);
+  [tocCheckbox, tocLevelsSelect, fontNameSelect, fontSizeInput, listTableCb, listFigureCb, listChartCb].forEach((el) => {
+    if (el) el.addEventListener("change", renderTocPreview);
+  });
 
   function renderCaptions() {
     captionListEl.innerHTML = "";
@@ -330,6 +397,7 @@
       cb.addEventListener("change", () => {
         item.selected = cb.checked;
         captionCountEl.textContent = String(Array.from(state.captions.values()).filter((i) => i.selected).length);
+        renderTocPreview();
       });
 
       const txt = document.createElement("div");
