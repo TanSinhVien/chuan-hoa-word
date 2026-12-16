@@ -53,8 +53,29 @@
   const doneSummary = document.getElementById("done-summary");
   const doneStats = document.getElementById("done-stats");
 
+  // Main Header Tabs (Word Tự Động / Cẩm Nang Viết Luận / Kênh Truyền Thông)
+  const navTabs = Array.from(document.querySelectorAll(".nav-tab"));
+  const tabPanels = {
+    word: document.getElementById("tab-word"),
+    guide: document.getElementById("tab-guide"),
+    social: document.getElementById("tab-social"),
+  };
+
+  function switchTab(tabKey) {
+    navTabs.forEach((btn) => btn.classList.toggle("active", btn.dataset.tab === tabKey));
+    Object.entries(tabPanels).forEach(([key, el]) => {
+      if (el) el.hidden = key !== tabKey;
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  navTabs.forEach((btn) => {
+    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+  });
+
   // Navigation
   function goStep(step) {
+    switchTab("word");
     [1, 2, 3].forEach((s) => {
       screens[s].hidden = s !== step;
       pills[s].classList.toggle("active", s === step);
