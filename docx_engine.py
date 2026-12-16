@@ -46,6 +46,17 @@ RE_CAPTION_TABLE = re.compile(r"^(Bảng|Bang)\s+\d+([.\-]\d+)*\s*[:.\-–]?", r
 RE_CAPTION_FIGURE = re.compile(r"^(Hình|Hinh|Sơ đồ|So do|Ảnh|Anh)\s+\d+([.\-]\d+)*\s*[:.\-–]?", re.IGNORECASE)
 RE_CAPTION_CHART = re.compile(r"^(Biểu đồ|Bieu do|Đồ thị|Do thi)\s+\d+([.\-]\d+)*\s*[:.\-–]?", re.IGNORECASE)
 
+RE_COVER_NOISE = re.compile(
+    r"^(BỘ\s+(GIÁO\s+DỤC|TÀI\s+CHÍNH|CÔNG\s+THƯƠNG|Y\s+TẾ|QUỐC\s+PHÒNG|CÔNG\s+AN|LAO\s+ĐỘNG|KẾ\s+HOẠCH|NÔNG\s+NGHIỆP|XÂY\s+DỰNG|GIAO\s+THÔNG|TƯ\s+PHÁP|VĂN\s+HÓA|THÔNG\s+TIN|KHOA\s+HỌC)|"
+    r"UBND\s+|ỦY\s+BAN\s+NHÂN\s+DÂN|ĐẠI\s+HỌC\s+QUỐC\s+GIA|TRƯỜNG\s+ĐẠI\s+HỌC|HỌC\s+VIỆN\s+|CAO\s+ĐẲNG\s+|"
+    r"KHOA\s+|VIỆN\s+|BỘ\s+MÔN\s+|CHUYÊN\s+NGÀNH\s*[:]|NGÀNH\s*[:]|"
+    r"TIỂU\s+LUẬN|BÁO\s+CÁO\s+(THỰC\s+TẬP|KIẾN\s+TẬP|MÔN\s+HỌC|KẾT\s+THÚC|CHUYÊN\s+ĐỀ)|KHÓA\s+LUẬN|LUẬN\s+VĂN|ĐỀ\s+TÀI\s*[:]|"
+    r"GIẢNG\s+VIÊN|GVHD|SINH\s+VIÊN|SVTH|HỌC\s+VIÊN|NHÓM\s+THỰC\s+HIỆN|MSSV|MSV|LỚP\s*[:]|MÃ\s+LỚP|"
+    r"(TP\.?\s*HỒ\s+CHÍ\s+MINH|HÀ\s+NỘI|ĐÀ\s+NẴNG|CẦN\s+THƠ)\s*[,\-–]?\s*(NĂM|THÁNG|\d{4})?|"
+    r"NĂM\s+HỌC\s+|HỌC\s+KỲ\s+|CỘNG\s+HÒA\s+XÃ\s+HỘI|ĐỘC\s+LẬP\s*[-–]\s*TỰ\s+DO)",
+    re.IGNORECASE,
+)
+
 
 # ---------------------------------------------------------------------------
 # Low-level XML helpers
@@ -421,7 +432,9 @@ def analyze_docx(data: bytes) -> dict[str, Any]:
         level = None
         reasons = []
 
-        if cap_type is None and len(txt) <= 180 and not has_img:
+        is_cover_line = bool(RE_COVER_NOISE.match(txt)) and idx < 45
+
+        if cap_type is None and not is_cover_line and len(txt) <= 180 and not has_img:
             if RE_CHAPTER.match(txt):
                 score += 90
                 level = 1
