@@ -9,6 +9,7 @@ import copy
 import io
 import re
 from collections import Counter
+from pathlib import Path
 from typing import Any
 
 from docx import Document
@@ -227,8 +228,110 @@ def _remove_existing_tocs(doc: Document) -> int:
     return removed
 
 
+LOGOS_DIR = Path(__file__).resolve().parent / "static" / "logos"
+
+SCHOOL_TEMPLATES: dict[str, dict[str, Any]] = {
+    "neu": {
+        "ministry": "",
+        "name": "ĐẠI HỌC KINH TẾ QUỐC DÂN",
+        "divider": "────── ❖ ──────",
+        "doc_type": "BÀI TIỂU LUẬN",
+        "logo": "neu.png",
+        "logo_first": False,
+    },
+    "ueh": {
+        "ministry": "BỘ GIÁO DỤC VÀ ĐÀO TẠO",
+        "name": "ĐẠI HỌC KINH TẾ TP. HỒ CHÍ MINH",
+        "divider": "━━━━━━━━━━",
+        "doc_type": "TIỂU LUẬN KẾT THÚC HỌC PHẦN",
+        "logo": "ueh.png",
+        "logo_first": False,
+    },
+    "ftu": {
+        "ministry": "BỘ GIÁO DỤC VÀ ĐÀO TẠO",
+        "name": "TRƯỜNG ĐẠI HỌC NGOẠI THƯƠNG",
+        "divider": "────── ✦ ──────",
+        "doc_type": "TIỂU LUẬN MÔN HỌC",
+        "logo": "ftu.png",
+        "logo_first": False,
+    },
+    "ufm": {
+        "ministry": "BỘ TÀI CHÍNH",
+        "name": "TRƯỜNG ĐẠI HỌC TÀI CHÍNH – MARKETING",
+        "divider": "----- ❧ ▤ ❧ -----",
+        "doc_type": "BÀI TIỂU LUẬN",
+        "logo": "ufm.png",
+        "logo_first": False,
+    },
+    "hust": {
+        "ministry": "BỘ GIÁO DỤC VÀ ĐÀO TẠO",
+        "name": "ĐẠI HỌC BÁCH KHOA HÀ NỘI",
+        "divider": "────── ❖ ──────",
+        "doc_type": "BÁO CÁO TIỂU LUẬN",
+        "logo": "hust.png",
+        "logo_first": False,
+    },
+    "vnu": {
+        "ministry": "ĐẠI HỌC QUỐC GIA HÀ NỘI",
+        "name": "ĐẠI HỌC QUỐC GIA HÀ NỘI",
+        "divider": "────── ❖ ──────",
+        "doc_type": "TIỂU LUẬN CUỐI KỲ",
+        "logo": "vnu.png",
+        "logo_first": False,
+    },
+    "vnuhcm": {
+        "ministry": "ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH",
+        "name": "ĐẠI HỌC QUỐC GIA TP. HỒ CHÍ MINH",
+        "divider": "────── ❖ ──────",
+        "doc_type": "TIỂU LUẬN MÔN HỌC",
+        "logo": "vnuhcm.png",
+        "logo_first": False,
+    },
+    "tmu": {
+        "ministry": "BỘ GIÁO DỤC VÀ ĐÀO TẠO",
+        "name": "TRƯỜNG ĐẠI HỌC THƯƠNG MẠI",
+        "divider": "────── ✦ ──────",
+        "doc_type": "BÀI THẢO LUẬN / TIỂU LUẬN",
+        "logo": "tmu.png",
+        "logo_first": False,
+    },
+    "hvtc": {
+        "ministry": "BỘ TÀI CHÍNH",
+        "name": "HỌC VIỆN TÀI CHÍNH",
+        "divider": "────── ❖ ──────",
+        "doc_type": "TIỂU LUẬN MÔN HỌC",
+        "logo": "hvtc.png",
+        "logo_first": False,
+    },
+    "fpt": {
+        "ministry": "",
+        "name": "TRƯỜNG ĐẠI HỌC FPT",
+        "divider": "━━━━━━━━━━━━━━",
+        "doc_type": "BÁO CÁO TIỂU LUẬN / ASSIGNMENT",
+        "logo": "fpt.png",
+        "logo_first": True,
+    },
+    "hutech": {
+        "ministry": "BỘ GIÁO DỤC VÀ ĐÀO TẠO",
+        "name": "TRƯỜNG ĐẠI HỌC CÔNG NGHỆ TP. HỒ CHÍ MINH",
+        "divider": "────── ✦ ──────",
+        "doc_type": "TIỂU LUẬN KẾT THÚC HỌC PHẦN",
+        "logo": "hutech.png",
+        "logo_first": False,
+    },
+    "tdtu": {
+        "ministry": "TỔNG LIÊN ĐOÀN LAO ĐỘNG VIỆT NAM",
+        "name": "TRƯỜNG ĐẠI HỌC TÔN ĐỨC THẮNG",
+        "divider": "────── ❖ ──────",
+        "doc_type": "TIỂU LUẬN MÔN HỌC",
+        "logo": "tdtu.png",
+        "logo_first": False,
+    },
+}
+
+
 def _insert_cover_page(doc: Document, cover: dict[str, Any], font_name: str, body_color: str = "#000000"):
-    """Insert a clean Vietnamese university cover page at the very beginning of the document."""
+    """Insert an official Vietnamese university cover page with logo at the very beginning of the document."""
     if not doc.paragraphs:
         doc.add_paragraph("")
     first_p = doc.paragraphs[0]
@@ -249,7 +352,22 @@ def _insert_cover_page(doc: Document, cover: dict[str, Any], font_name: str, bod
             _set_run_font(r, font_name, size, body_color, bold=bold, italic=italic)
         return p
 
-    school = str(cover.get("school", "")).strip()
+    def add_logo(logo_filename: str):
+        logo_path = LOGOS_DIR / logo_filename
+        if not logo_path.exists():
+            return
+        p = _insert_paragraph_before(first_p, "", style="Normal")
+        _clear_paragraph_outline(doc, p)
+        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p.paragraph_format.space_before = Pt(12)
+        p.paragraph_format.space_after = Pt(14)
+        p.paragraph_format.first_line_indent = Cm(0)
+        run = p.add_run()
+        run.add_picture(str(logo_path), height=Cm(2.9))
+
+    school_key = str(cover.get("school_key", "")).strip().lower()
+    tpl = SCHOOL_TEMPLATES.get(school_key)
+    topic = str(cover.get("topic", "")).strip()
     faculty = str(cover.get("faculty", "")).strip()
     subject = str(cover.get("subject", "")).strip()
     advisor = str(cover.get("advisor", "")).strip()
@@ -257,27 +375,42 @@ def _insert_cover_page(doc: Document, cover: dict[str, Any], font_name: str, bod
     city = str(cover.get("city", "")).strip()
     date_str = str(cover.get("date", "")).strip()
 
-    if school:
-        add_line(school.upper(), 14, bold=True, before=6, after=4)
-    if faculty:
-        add_line(faculty.upper(), 13.5, bold=True, before=0, after=36)
+    if tpl:
+        if tpl.get("logo_first"):
+            add_logo(tpl["logo"])
+        if tpl["ministry"] and tpl["ministry"] != tpl["name"]:
+            add_line(tpl["ministry"], 13, bold=False, before=4, after=2)
+        add_line(tpl["name"], 14, bold=True, before=2, after=4)
+        if faculty:
+            add_line(faculty.upper(), 13, bold=True, before=0, after=6)
+        add_line(tpl["divider"], 12, bold=False, before=2, after=8)
+        if not tpl.get("logo_first"):
+            add_logo(tpl["logo"])
+        doc_type = tpl["doc_type"]
     else:
-        add_line("", 13, before=0, after=30)
+        school_raw = str(cover.get("school", "")).strip()
+        if school_raw:
+            add_line(school_raw.upper(), 14, bold=True, before=6, after=4)
+        if faculty:
+            add_line(faculty.upper(), 13, bold=True, before=0, after=20)
+        doc_type = "BÀI TIỂU LUẬN"
 
-    add_line("TIỂU LUẬN", 22, bold=True, before=36, after=12)
+    add_line(doc_type, 20, bold=True, before=16, after=8)
     if subject:
-        add_line(f"MÔN HỌC: {subject.upper()}", 15, bold=True, before=4, after=42)
+        add_line(f"MÔN HỌC: {subject.upper()}", 13.5, bold=True, before=2, after=12)
+    if topic:
+        add_line(f"ĐỀ TÀI: {topic.upper()}", 15, bold=True, before=8, after=28)
     else:
-        add_line("", 13, before=0, after=36)
+        add_line("", 13, before=0, after=24)
 
     if advisor:
-        add_line(f"Giảng viên hướng dẫn: {advisor}", 13, bold=False, align=WD_ALIGN_PARAGRAPH.LEFT, before=12, after=8, indent_cm=2.2)
+        add_line(f"Giảng viên hướng dẫn: {advisor}", 13, bold=False, align=WD_ALIGN_PARAGRAPH.LEFT, before=8, after=6, indent_cm=2.0)
     if student_id:
-        add_line(f"Mã sinh viên: {student_id}", 13, bold=False, align=WD_ALIGN_PARAGRAPH.LEFT, before=4, after=8, indent_cm=2.2)
+        add_line(f"Mã sinh viên: {student_id}", 13, bold=False, align=WD_ALIGN_PARAGRAPH.LEFT, before=4, after=6, indent_cm=2.0)
 
     footer_parts = [p for p in (city, date_str) if p]
     if footer_parts:
-        add_line(", ".join(footer_parts), 13, bold=True, italic=False, before=96, after=0)
+        add_line(", ".join(footer_parts), 13, bold=True, italic=False, before=72, after=0)
 
     # Start following content (TOC / Chapter 1) on a new page
     first_p.paragraph_format.page_break_before = True
@@ -1025,12 +1158,12 @@ def format_docx(data: bytes, options: dict[str, Any]) -> tuple[bytes, dict[str, 
     if bool(options.get("update_fields", True)) and blocks_to_insert:
         _enable_update_fields_on_open(doc)
 
-    # 8b. Optional Cover Page (Mục 0. Trang Bìa)
+    # 8b. Optional Cover Page (Mục 0. Ảnh Bìa)
     cover_cfg = options.get("cover_page") or {}
     if bool(cover_cfg.get("enabled", False)):
         has_any_cover_val = any(
             str(cover_cfg.get(k, "")).strip()
-            for k in ("school", "faculty", "subject", "advisor", "student_id", "city", "date")
+            for k in ("school_key", "topic", "school", "faculty", "subject", "advisor", "student_id", "city", "date")
         )
         if has_any_cover_val:
             _insert_cover_page(doc, cover_cfg, font_name=font_name, body_color=body_color)
