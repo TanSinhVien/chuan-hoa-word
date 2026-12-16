@@ -1,0 +1,945 @@
+"""
+Core .docx analysis, formatting, and error-scanning engine.
+Processes documents entirely in memory (io.BytesIO) for Render Free tier safety.
+"""
+
+from __future__ import annotations
+
+import copy
+import io
+import re
+from collections import Counter
+from typing import Any
+
+from docx import Document
+from docx.enum.style import WD_STYLE_TYPE
+from docx.enum.table import WD_TABLE_ALIGNMENT
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.oxml import OxmlElement, parse_xml
+from docx.oxml.ns import nsdecls, qn
+from docx.shared import Cm, Pt, RGBColor
+
+
+# ---------------------------------------------------------------------------
+# Regex patterns for Vietnamese academic documents
+# ---------------------------------------------------------------------------
+
+RE_CHAPTER = re.compile(
+    r"^(CHƯƠNG|CHUONG|PHẦN|PHAN)\s+([0-9IVXLCDM]+)\b",
+    re.IGNORECASE,
+)
+
+RE_FRONT_BACK_H1 = re.compile(
+    r"^(LỜI\s+MỞ\s+ĐẦU|MỞ\s+ĐẦU|ĐẶT\s+VẤN\s+ĐỀ|LỜI\s+CẢM\s+ƠN|LỜI\s+CAM\s+ĐOAN|"
+    r"MỤC\s+LỤC|DANH\s+MỤC\s+CÁC\s+TỪ\s+VIẾT\s+TẮT|DANH\s+MỤC\s+CHỮ\s+VIẾT\s+TẮT|"
+    r"DANH\s+MỤC\s+BẢNG|DANH\s+MỤC\s+HÌNH|DANH\s+MỤC\s+BIỂU\s+ĐỒ|"
+    r"TÓM\s+TẮT|ABSTRACT|KẾT\s+LUẬN(\s+VÀ\s+KIẾN\s+NGHỊ)?|KIẾN\s+NGHỊ|"
+    r"TÀI\s+LIỆU\s+THAM\s+KHẢO|PHỤ\s+LỤC)\s*[:.\-–]?\s*$",
+    re.IGNORECASE,
+)
+
+RE_H1_NUM = re.compile(r"^([IVXLCDM]+|\d+)\.\s+\S+")
+RE_H2_NUM = re.compile(r"^\d+\.\d+\.?\s+\S+")
+RE_H3_NUM = re.compile(r"^\d+\.\d+\.\d+\.?\s+\S+")
+
+RE_CAPTION_TABLE = re.compile(r"^(Bảng|Bang)\s+\d+([.\-]\d+)*\s*[:.\-–]?", re.IGNORECASE)
+RE_CAPTION_FIGURE = re.compile(r"^(Hình|Hinh|Sơ đồ|So do|Ảnh|Anh)\s+\d+([.\-]\d+)*\s*[:.\-–]?", re.IGNORECASE)
+RE_CAPTION_CHART = re.compile(r"^(Biểu đồ|Bieu do|Đồ thị|Do thi)\s+\d+([.\-]\d+)*\s*[:.\-–]?", re.IGNORECASE)
+
+
+# ---------------------------------------------------------------------------
+# Low-level XML helpers
+# ---------------------------------------------------------------------------
+
+def _hex_to_rgb(hex_color: str) -> RGBColor:
+    clean = (hex_color or "#000000").strip().lstrip("#")
+    if len(clean) != 6:
+        clean = "000000"
+    try:
+        return RGBColor(int(clean[0:2], 16), int(clean[2:4], 16), int(clean[4:6], 16))
+    except ValueError:
+        return RGBColor(0, 0, 0)
+
+
+def _set_run_font(run, font_name: str, font_size: float | None = None, color_hex: str | None = None,
+                  bold: bool | None = None, italic: bool | None = None):
+    run.font.name = font_name
+    rPr = run._r.get_or_add_rPr()
+    rFonts = rPr.find(qn("w:rFonts"))
+    if rFonts is None:
+        rFonts = OxmlElement("w:rFonts")
+        rPr.insert(0, rFonts)
+    rFonts.set(qn("w:ascii"), font_name)
+    rFonts.set(qn("w:hAnsi"), font_name)
+    rFonts.set(qn("w:cs"), font_name)
+    rFonts.set(qn("w:eastAsia"), font_name)
+
+    if font_size is not None:
+        run.font.size = Pt(float(font_size))
+    if color_hex is not None:
+        run.font.color.rgb = _hex_to_rgb(color_hex)
+    if bold is not None:
+        run.bold = bold
+    if italic is not None:
+        run.italic = italic
+
+
+def _set_style_font(style, font_name: str, font_size: float, color_hex: str = "#000000",
+                    bold: bool | None = None, italic: bool | None = None):
+    style.font.name = font_name
+    style.font.size = Pt(float(font_size))
+    style.font.color.rgb = _hex_to_rgb(color_hex)
+    if bold is not None:
+        style.font.bold = bold
+    if italic is not None:
+        style.font.italic = italic
+
+    rPr = style.element.get_or_add_rPr()
+    rFonts = rPr.find(qn("w:rFonts"))
+    if rFonts is None:
+        rFonts = OxmlElement("w:rFonts")
+        rPr.insert(0, rFonts)
+    rFonts.set(qn("w:ascii"), font_name)
+    rFonts.set(qn("w:hAnsi"), font_name)
+    rFonts.set(qn("w:cs"), font_name)
+    rFonts.set(qn("w:eastAsia"), font_name)
+
+
+def _ensure_paragraph_style(doc: Document, name: str, base_style: str = "Normal"):
+    try:
+        return doc.styles[name]
+    except KeyError:
+        st = doc.styles.add_style(name, WD_STYLE_TYPE.PARAGRAPH)
+        try:
+            st.base_style = doc.styles[base_style]
+        except KeyError:
+            pass
+        return st
+
+
+def _has_image(paragraph) -> bool:
+    xml = paragraph._p.xml
+    return ("<w:drawing" in xml) or ("<w:pict" in xml) or ("<a:blip" in xml)
+
+
+def _paragraph_is_bold(paragraph) -> bool:
+    runs = [r for r in paragraph.runs if r.text.strip()]
+    if not runs:
+        return False
+    bold_chars = sum(len(r.text.strip()) for r in runs if r.bold)
+    total_chars = sum(len(r.text.strip()) for r in runs)
+    return total_chars > 0 and (bold_chars / total_chars) >= 0.7
+
+
+def _paragraph_font_size(paragraph) -> float | None:
+    sizes = []
+    for r in paragraph.runs:
+        if r.text.strip() and r.font.size is not None:
+            sizes.append(round(r.font.size.pt, 1))
+    if sizes:
+        return Counter(sizes).most_common(1)[0][0]
+    if paragraph.style and paragraph.style.font and paragraph.style.font.size:
+        return round(paragraph.style.font.size.pt, 1)
+    return None
+
+
+def _get_existing_heading_level(paragraph) -> int | None:
+    if not paragraph.style or not paragraph.style.name:
+        return None
+    name = paragraph.style.name.lower()
+    if name.startswith("heading 1") or name == "title":
+        return 1
+    if name.startswith("heading 2"):
+        return 2
+    if name.startswith("heading 3"):
+        return 3
+    return None
+
+
+def _insert_paragraph_before(paragraph, text: str = "", style: str | None = None):
+    new_p = paragraph.insert_paragraph_before(text)
+    if style:
+        try:
+            new_p.style = style
+        except KeyError:
+            pass
+    return new_p
+
+
+def _add_toc_field(paragraph, instruction: str, placeholder: str, font_name: str = "Times New Roman"):
+    """Insert a Word complex field (TOC / LOF / LOT) into paragraph."""
+    run = paragraph.add_run()
+    _set_run_font(run, font_name, 13, "#000000")
+
+    fld_begin = OxmlElement("w:fldChar")
+    fld_begin.set(qn("w:fldCharType"), "begin")
+    fld_begin.set(qn("w:dirty"), "true")
+
+    instr = OxmlElement("w:instrText")
+    instr.set(qn("xml:space"), "preserve")
+    instr.text = f" {instruction} "
+
+    fld_sep = OxmlElement("w:fldChar")
+    fld_sep.set(qn("w:fldCharType"), "separate")
+
+    placeholder_run = paragraph.add_run(placeholder)
+    _set_run_font(placeholder_run, font_name, 12, "#64748b", italic=True)
+
+    end_run = paragraph.add_run()
+    fld_end = OxmlElement("w:fldChar")
+    fld_end.set(qn("w:fldCharType"), "end")
+
+    run._r.append(fld_begin)
+    run._r.append(instr)
+    run._r.append(fld_sep)
+    end_run._r.append(fld_end)
+
+
+def _enable_update_fields_on_open(doc: Document):
+    settings = doc.settings.element
+    existing = settings.find(qn("w:updateFields"))
+    if existing is None:
+        el = OxmlElement("w:updateFields")
+        el.set(qn("w:val"), "true")
+        settings.append(el)
+    else:
+        existing.set(qn("w:val"), "true")
+
+
+def _remove_paragraph(paragraph):
+    p = paragraph._element
+    parent = p.getparent()
+    if parent is not None:
+        parent.remove(p)
+
+
+def _clear_shading_and_highlight(paragraph):
+    pPr = paragraph._p.find(qn("w:pPr"))
+    if pPr is not None:
+        shd = pPr.find(qn("w:shd"))
+        if shd is not None:
+            pPr.remove(shd)
+    for r in paragraph.runs:
+        rPr = r._r.find(qn("w:rPr"))
+        if rPr is not None:
+            for tag in ("w:shd", "w:highlight"):
+                node = rPr.find(qn(tag))
+                if node is not None:
+                    rPr.remove(node)
+
+
+def _fit_images_in_paragraph(paragraph, max_width_cm: float):
+    max_emu = int(Cm(max_width_cm))
+    for extent in paragraph._p.xpath(".//wp:extent"):
+        try:
+            cx = int(extent.get("cx", "0"))
+            cy = int(extent.get("cy", "0"))
+            if cx > max_emu and cx > 0:
+                ratio = max_emu / cx
+                extent.set("cx", str(max_emu))
+                extent.set("cy", str(int(cy * ratio)))
+        except (ValueError, TypeError):
+            pass
+
+
+def _style_table(table, font_name: str, font_size: float, max_width_cm: float):
+    table.alignment = WD_TABLE_ALIGNMENT.CENTER
+    table.autofit = True
+    tblPr = table._tbl.tblPr
+    if tblPr is not None:
+        # Set clean thin borders
+        existing_borders = tblPr.find(qn("w:tblBorders"))
+        if existing_borders is not None:
+            tblPr.remove(existing_borders)
+        borders = parse_xml(
+            f'<w:tblBorders {nsdecls("w")}>'
+            '<w:top w:val="single" w:sz="4" w:space="0" w:color="334155"/>'
+            '<w:left w:val="single" w:sz="4" w:space="0" w:color="334155"/>'
+            '<w:bottom w:val="single" w:sz="4" w:space="0" w:color="334155"/>'
+            '<w:right w:val="single" w:sz="4" w:space="0" w:color="334155"/>'
+            '<w:insideH w:val="single" w:sz="4" w:space="0" w:color="94A3B8"/>'
+            '<w:insideV w:val="single" w:sz="4" w:space="0" w:color="94A3B8"/>'
+            "</w:tblBorders>"
+        )
+        tblPr.append(borders)
+
+        # Fit table width to 100% of page content width
+        existing_w = tblPr.find(qn("w:tblW"))
+        if existing_w is not None:
+            tblPr.remove(existing_w)
+        tbl_w = OxmlElement("w:tblW")
+        tbl_w.set(qn("w:w"), "5000")
+        tbl_w.set(qn("w:type"), "pct")
+        tblPr.append(tbl_w)
+
+    cell_size = max(10.5, min(font_size - 1.0, 12.0))
+    for row_idx, row in enumerate(table.rows):
+        for cell in row.cells:
+            for p in cell.paragraphs:
+                p.paragraph_format.space_before = Pt(2)
+                p.paragraph_format.space_after = Pt(2)
+                p.paragraph_format.line_spacing = 1.15
+                p.paragraph_format.first_line_indent = Cm(0)
+                for r in p.runs:
+                    _set_run_font(
+                        r,
+                        font_name=font_name,
+                        font_size=cell_size,
+                        bold=True if row_idx == 0 else None,
+                    )
+
+
+def _add_page_number_to_hf(hf, align: WD_ALIGN_PARAGRAPH, font_name: str, font_size: float = 12.0):
+    # Clear existing runs/paragraphs cleanly
+    for p in list(hf.paragraphs)[1:]:
+        _remove_paragraph(p)
+    p = hf.paragraphs[0]
+    p.text = ""
+    p.alignment = align
+    p.paragraph_format.space_before = Pt(0)
+    p.paragraph_format.space_after = Pt(0)
+
+    r1 = p.add_run()
+    _set_run_font(r1, font_name, font_size, "#000000")
+    fld_begin = OxmlElement("w:fldChar")
+    fld_begin.set(qn("w:fldCharType"), "begin")
+    instr = OxmlElement("w:instrText")
+    instr.set(qn("xml:space"), "preserve")
+    instr.text = " PAGE "
+    fld_sep = OxmlElement("w:fldChar")
+    fld_sep.set(qn("w:fldCharType"), "separate")
+    fld_end = OxmlElement("w:fldChar")
+    fld_end.set(qn("w:fldCharType"), "end")
+
+    r1._r.append(fld_begin)
+    r1._r.append(instr)
+    r1._r.append(fld_sep)
+    r2 = p.add_run()
+    _set_run_font(r2, font_name, font_size, "#000000")
+    r2._r.append(fld_end)
+
+
+def _clear_hf(hf):
+    for p in list(hf.paragraphs)[1:]:
+        _remove_paragraph(p)
+    if hf.paragraphs:
+        hf.paragraphs[0].text = ""
+
+
+def _set_section_pg_num(section, start_at: int | None, fmt: str = "decimal"):
+    sectPr = section._sectPr
+    pgNumType = sectPr.find(qn("w:pgNumType"))
+    if pgNumType is None:
+        pgNumType = OxmlElement("w:pgNumType")
+        sectPr.append(pgNumType)
+    pgNumType.set(qn("w:fmt"), "lowerRoman" if fmt == "roman" else "decimal")
+    if start_at is not None:
+        pgNumType.set(qn("w:start"), str(int(start_at)))
+    elif qn("w:start") in pgNumType.attrib:
+        del pgNumType.attrib[qn("w:start")]
+
+
+def _insert_section_break_before_paragraph(doc: Document, paragraph):
+    """
+    Insert a Next Page section break immediately before `paragraph` by placing
+    a cloned sectPr inside the preceding paragraph's pPr (or a newly inserted
+    empty paragraph before `paragraph`).
+    """
+    prev_p = paragraph.insert_paragraph_before("")
+    prev_p.paragraph_format.space_before = Pt(0)
+    prev_p.paragraph_format.space_after = Pt(0)
+    prev_p.paragraph_format.line_spacing = 1.0
+
+    # Clone the document's last sectPr so page dimensions & margins match
+    base_sectPr = copy.deepcopy(doc.sections[-1]._sectPr)
+    # Remove any header/footer references from cloned sectPr so they can be set cleanly
+    for tag in ("w:headerReference", "w:footerReference", "w:pgNumType"):
+        for node in base_sectPr.findall(qn(tag)):
+            base_sectPr.remove(node)
+
+    sect_type = base_sectPr.find(qn("w:type"))
+    if sect_type is None:
+        sect_type = OxmlElement("w:type")
+        base_sectPr.append(sect_type)
+    sect_type.set(qn("w:val"), "nextPage")
+
+    pPr = prev_p._p.get_or_add_pPr()
+    pPr.append(base_sectPr)
+
+
+# ---------------------------------------------------------------------------
+# Public API 1: Analyze document
+# ---------------------------------------------------------------------------
+
+def analyze_docx(data: bytes) -> dict[str, Any]:
+    doc = Document(io.BytesIO(data))
+
+    # Detect most common body font size
+    size_counter: Counter[float] = Counter()
+    for p in doc.paragraphs:
+        txt = p.text.strip()
+        if len(txt) >= 40:
+            sz = _paragraph_font_size(p)
+            if sz:
+                size_counter[sz] += len(txt)
+    body_size = size_counter.most_common(1)[0][0] if size_counter else 13.0
+
+    paragraphs_out = []
+    captions_out = []
+
+    for idx, p in enumerate(doc.paragraphs):
+        raw = p.text
+        txt = re.sub(r"\s+", " ", raw).strip()
+        if not txt:
+            continue
+
+        is_bold = _paragraph_is_bold(p)
+        sz = _paragraph_font_size(p) or body_size
+        existing_h = _get_existing_heading_level(p)
+        has_img = _has_image(p)
+
+        # Check captions first
+        cap_type = None
+        if len(txt) <= 220:
+            if RE_CAPTION_TABLE.match(txt):
+                cap_type = "table"
+            elif RE_CAPTION_CHART.match(txt):
+                cap_type = "chart"
+            elif RE_CAPTION_FIGURE.match(txt):
+                cap_type = "figure"
+
+        if cap_type:
+            captions_out.append({
+                "id": idx,
+                "text": txt,
+                "type": cap_type,
+                "selected": True,
+            })
+
+        # Heuristic scoring for Headings
+        score = 0
+        level = None
+        reasons = []
+
+        if cap_type is None and len(txt) <= 180 and not has_img:
+            if RE_CHAPTER.match(txt):
+                score += 90
+                level = 1
+                reasons.append("Mẫu CHƯƠNG/PHẦN")
+            elif RE_FRONT_BACK_H1.match(txt):
+                score += 85
+                level = 1
+                reasons.append("Mục chuẩn tiểu luận")
+            elif RE_H3_NUM.match(txt):
+                score += 80
+                level = 3
+                reasons.append("Đánh số cấp 3 (x.y.z)")
+            elif RE_H2_NUM.match(txt):
+                score += 82
+                level = 2
+                reasons.append("Đánh số cấp 2 (x.y)")
+            elif RE_H1_NUM.match(txt) and (is_bold or txt.isupper()):
+                score += 65
+                level = 1
+                reasons.append("Đánh số cấp 1 + in đậm/hoa")
+
+            if existing_h is not None:
+                score += 50
+                if level is None:
+                    level = existing_h
+                reasons.append(f"Đã có Style Heading {existing_h}")
+
+            if is_bold and len(txt) <= 120 and not txt.endswith((".", ";", ",", ":")):
+                score += 20
+                reasons.append("In đậm & ngắn")
+
+            if sz > body_size + 0.5 and len(txt) <= 120:
+                score += 25
+                reasons.append(f"Cỡ chữ lớn hơn thân bài ({sz}pt)")
+
+            if txt.isupper() and 5 <= len(txt) <= 100:
+                score += 20
+                reasons.append("IN HOA")
+
+            if level is None and score >= 45:
+                level = 1 if (txt.isupper() or sz >= body_size + 2) else 2
+
+        is_heading = score >= 55 and level is not None
+        is_candidate = (not is_heading) and score >= 35 and level is not None
+        uncertain = is_candidate or (is_heading and score < 70)
+
+        paragraphs_out.append({
+            "id": idx,
+            "text": txt,
+            "score": score,
+            "level": level or 2,
+            "heading": is_heading,
+            "candidate": is_candidate,
+            "uncertain": uncertain,
+            "reasons": reasons,
+            "caption_type": cap_type,
+        })
+
+    return {
+        "body_size": body_size,
+        "total_paragraphs": len(doc.paragraphs),
+        "total_tables": len(doc.tables),
+        "paragraphs": paragraphs_out,
+        "captions": captions_out,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Public API 2: Scan common text/punctuation errors
+# ---------------------------------------------------------------------------
+
+def scan_errors(data: bytes) -> dict[str, Any]:
+    doc = Document(io.BytesIO(data))
+    issues = []
+    empty_streak = 0
+
+    for idx, p in enumerate(doc.paragraphs):
+        raw = p.text
+        stripped = raw.strip()
+        if not stripped:
+            if not _has_image(p):
+                empty_streak += 1
+                if empty_streak == 2:
+                    issues.append({
+                        "id": idx,
+                        "type": "Dòng trống thừa",
+                        "snippet": "(Nhiều phím Enter liên tiếp có thể gây trang trắng)",
+                    })
+            continue
+        empty_streak = 0
+
+        if "  " in stripped:
+            issues.append({
+                "id": idx,
+                "type": "Dấu cách kép",
+                "snippet": stripped[:110],
+            })
+        if re.search(r"\s+[,.;:?!]", stripped):
+            issues.append({
+                "id": idx,
+                "type": "Khoảng trắng trước dấu câu",
+                "snippet": stripped[:110],
+            })
+        if re.search(r"[,;?!][^\s\d\"'\)\]\.,;?!]", stripped):
+            issues.append({
+                "id": idx,
+                "type": "Thiếu dấu cách sau dấu câu",
+                "snippet": stripped[:110],
+            })
+
+        if len(issues) >= 80:
+            break
+
+    return {"count": len(issues), "issues": issues}
+
+
+# ---------------------------------------------------------------------------
+# Public API 3: Format document
+# ---------------------------------------------------------------------------
+
+ALIGN_MAP = {
+    "justify": WD_ALIGN_PARAGRAPH.JUSTIFY,
+    "left": WD_ALIGN_PARAGRAPH.LEFT,
+    "center": WD_ALIGN_PARAGRAPH.CENTER,
+    "right": WD_ALIGN_PARAGRAPH.RIGHT,
+}
+
+
+def format_docx(data: bytes, options: dict[str, Any]) -> tuple[bytes, dict[str, int]]:
+    doc = Document(io.BytesIO(data))
+
+    font_name = options.get("font_name", "Times New Roman")
+    font_size = float(options.get("font_size", 13.0))
+    body_color = options.get("body_color", "#000000")
+    apply_font = bool(options.get("apply_font", True))
+    apply_margins = bool(options.get("apply_margins", True))
+    apply_paragraph = bool(options.get("apply_paragraph", True))
+    apply_heading_look = bool(options.get("apply_heading_look", True))
+    apply_page_breaks = bool(options.get("apply_page_breaks", True))
+    clean_file = bool(options.get("clean_file", True))
+    sort_references = bool(options.get("sort_references", False))
+
+    margin_left = float(options.get("margin_left", 3.5))
+    margin_right = float(options.get("margin_right", 2.0))
+    margin_top = float(options.get("margin_top", 2.5))
+    margin_bottom = float(options.get("margin_bottom", 2.5))
+
+    alignment_key = options.get("alignment", "justify")
+    body_align = ALIGN_MAP.get(alignment_key, WD_ALIGN_PARAGRAPH.JUSTIFY)
+    line_spacing = float(options.get("line_spacing", 1.5))
+    space_before = float(options.get("para_space_before", 0.0))
+    space_after = float(options.get("para_space_after", 6.0))
+    first_line_indent = float(options.get("first_line_indent", 1.27))
+    keep_centered = bool(options.get("keep_centered", True))
+
+    # Selected headings: { paragraph_id (int): level (1|2|3) }
+    heading_map: dict[int, int] = {}
+    for item in options.get("headings", []):
+        try:
+            heading_map[int(item["id"])] = int(item["level"])
+        except (KeyError, ValueError, TypeError):
+            pass
+
+    # Selected captions: { paragraph_id (int): type ('table'|'figure'|'chart') }
+    caption_map: dict[int, str] = {}
+    for item in options.get("captions", []):
+        try:
+            caption_map[int(item["id"])] = str(item.get("type", "figure"))
+        except (KeyError, ValueError, TypeError):
+            pass
+
+    # Map original paragraph index -> paragraph object reference (stable even if paragraphs are added/removed)
+    orig_paragraphs = list(doc.paragraphs)
+    idx_to_p = {i: p for i, p in enumerate(orig_paragraphs)}
+
+    # 1. Configure base styles
+    if apply_font:
+        _set_style_font(doc.styles["Normal"], font_name, font_size, body_color)
+
+    heading_styles_cfg = options.get("heading_styles", {})
+    default_h_cfg = {
+        1: {"size": 14, "align": "center", "color": "#000000", "before": 12, "after": 6, "bold": True, "italic": False, "upper": True},
+        2: {"size": 13, "align": "left", "color": "#000000", "before": 8, "after": 6, "bold": True, "italic": False, "upper": False},
+        3: {"size": 13, "align": "left", "color": "#000000", "before": 6, "after": 6, "bold": True, "italic": True, "upper": False},
+    }
+
+    for lvl in (1, 2, 3):
+        cfg = {**default_h_cfg[lvl], **heading_styles_cfg.get(str(lvl), {})}
+        st = _ensure_paragraph_style(doc, f"Heading {lvl}")
+        if apply_heading_look:
+            _set_style_font(
+                st,
+                font_name=font_name,
+                font_size=float(cfg["size"]),
+                color_hex=cfg["color"],
+                bold=bool(cfg["bold"]),
+                italic=bool(cfg["italic"]),
+            )
+            st.paragraph_format.space_before = Pt(float(cfg["before"]))
+            st.paragraph_format.space_after = Pt(float(cfg["after"]))
+            st.paragraph_format.keep_with_next = True
+            st.paragraph_format.first_line_indent = Cm(0)
+
+    # Ensure custom caption styles so Word TOC \t works without needing SEQ fields
+    cap_style_names = {
+        "table": "Caption Table",
+        "figure": "Caption Figure",
+        "chart": "Caption Chart",
+    }
+    for ctype, sname in cap_style_names.items():
+        st = _ensure_paragraph_style(doc, sname, "Normal")
+        _set_style_font(
+            st,
+            font_name=font_name,
+            font_size=max(11.0, font_size - 1.0),
+            color_hex=body_color,
+            bold=(ctype == "table"),
+            italic=(ctype != "table"),
+        )
+        st.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        st.paragraph_format.space_before = Pt(4)
+        st.paragraph_format.space_after = Pt(6)
+        st.paragraph_format.first_line_indent = Cm(0)
+
+    # 2. Apply page setup (A4 + margins)
+    content_width_cm = 21.0 - margin_left - margin_right
+    for sec in doc.sections:
+        sec.page_width = Cm(21.0)
+        sec.page_height = Cm(29.7)
+        if apply_margins:
+            sec.left_margin = Cm(margin_left)
+            sec.right_margin = Cm(margin_right)
+            sec.top_margin = Cm(margin_top)
+            sec.bottom_margin = Cm(margin_bottom)
+
+    # 3. Format paragraphs (headings, captions, images, body)
+    h1_paragraphs = []
+    first_heading_p = None
+    ref_heading_idx = None
+
+    for idx, p in enumerate(orig_paragraphs):
+        txt = p.text.strip()
+        is_img = _has_image(p)
+
+        if clean_file:
+            _clear_shading_and_highlight(p)
+
+        if is_img:
+            p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            p.paragraph_format.first_line_indent = Cm(0)
+            p.paragraph_format.space_before = Pt(6)
+            p.paragraph_format.space_after = Pt(4)
+            _fit_images_in_paragraph(p, max(10.0, content_width_cm - 0.5))
+            if not txt:
+                continue
+
+        if idx in heading_map:
+            lvl = heading_map[idx]
+            cfg = {**default_h_cfg[lvl], **heading_styles_cfg.get(str(lvl), {})}
+            p.style = doc.styles[f"Heading {lvl}"]
+            if first_heading_p is None:
+                first_heading_p = p
+            if lvl == 1:
+                h1_paragraphs.append((idx, p))
+                if re.search(r"TÀI\s+LIỆU\s+THAM\s+KHẢO", txt, re.IGNORECASE):
+                    ref_heading_idx = idx
+
+            if apply_heading_look:
+                if bool(cfg.get("upper")):
+                    for r in p.runs:
+                        if r.text:
+                            r.text = r.text.upper()
+                align_choice = cfg.get("align", "keep")
+                if align_choice in ALIGN_MAP:
+                    p.alignment = ALIGN_MAP[align_choice]
+                p.paragraph_format.space_before = Pt(float(cfg["before"]))
+                p.paragraph_format.space_after = Pt(float(cfg["after"]))
+                p.paragraph_format.line_spacing = 1.3
+                p.paragraph_format.first_line_indent = Cm(0)
+                p.paragraph_format.keep_with_next = True
+                for r in p.runs:
+                    _set_run_font(
+                        r,
+                        font_name=font_name,
+                        font_size=float(cfg["size"]),
+                        color_hex=cfg["color"],
+                        bold=bool(cfg["bold"]),
+                        italic=bool(cfg["italic"]),
+                    )
+            continue
+
+        if idx in caption_map:
+            ctype = caption_map[idx]
+            p.style = doc.styles[cap_style_names.get(ctype, "Caption Figure")]
+            p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            p.paragraph_format.first_line_indent = Cm(0)
+            p.paragraph_format.space_before = Pt(4)
+            p.paragraph_format.space_after = Pt(6)
+            for r in p.runs:
+                _set_run_font(
+                    r,
+                    font_name=font_name,
+                    font_size=max(11.0, font_size - 1.0),
+                    color_hex=body_color,
+                    bold=(ctype == "table"),
+                    italic=(ctype != "table"),
+                )
+            continue
+
+        # Body paragraph
+        if not txt:
+            continue
+
+        if clean_file:
+            for r in p.runs:
+                if "  " in r.text:
+                    r.text = re.sub(r" {2,}", " ", r.text)
+
+        if apply_font:
+            for r in p.runs:
+                _set_run_font(r, font_name=font_name, font_size=font_size, color_hex=body_color)
+
+        if apply_paragraph:
+            was_centered = (p.alignment == WD_ALIGN_PARAGRAPH.CENTER)
+            if not (keep_centered and was_centered):
+                p.alignment = body_align
+                # Only indent normal prose (not bullet/numbered lists)
+                is_list = bool(p._p.xpath("./w:pPr/w:numPr")) or bool(re.match(r"^[-•+*–]\s+", txt))
+                p.paragraph_format.first_line_indent = Cm(0 if is_list else first_line_indent)
+            else:
+                p.paragraph_format.first_line_indent = Cm(0)
+            p.paragraph_format.line_spacing = line_spacing
+            p.paragraph_format.space_before = Pt(space_before)
+            p.paragraph_format.space_after = Pt(space_after)
+
+    # 4. Style tables cleanly
+    for tbl in doc.tables:
+        _style_table(tbl, font_name=font_name, font_size=font_size, max_width_cm=content_width_cm)
+
+    # 5. Optional: Sort references A-Z under TÀI LIỆU THAM KHẢO
+    if sort_references and ref_heading_idx is not None:
+        ref_ps = []
+        for idx in range(ref_heading_idx + 1, len(orig_paragraphs)):
+            if idx in heading_map:
+                break
+            p = orig_paragraphs[idx]
+            if p.text.strip():
+                ref_ps.append(p)
+        if len(ref_ps) >= 2:
+            # Strip leading [1] or 1. for alphabetical comparison
+            texts = [p.text.strip() for p in ref_ps]
+            cleaned_pairs = []
+            for t in texts:
+                core = re.sub(r"^(\[\d+\]|\d+[.)])\s*", "", t)
+                cleaned_pairs.append((core.lower(), core))
+            cleaned_pairs.sort(key=lambda x: x[0])
+            for i, (p, (_, core)) in enumerate(zip(ref_ps, cleaned_pairs), start=1):
+                p.text = f"[{i}] {core}"
+                p.paragraph_format.first_line_indent = Cm(0)
+                for r in p.runs:
+                    _set_run_font(r, font_name, font_size, body_color)
+
+    # 6. Clean excessive consecutive empty paragraphs
+    removed_blanks = 0
+    if clean_file:
+        blank_streak = 0
+        for p in list(doc.paragraphs):
+            if not p.text.strip() and not _has_image(p):
+                blank_streak += 1
+                if blank_streak >= 2:
+                    _remove_paragraph(p)
+                    removed_blanks += 1
+            else:
+                blank_streak = 0
+
+    # 7. Page breaks before selected H1s
+    if apply_page_breaks:
+        h1_new_page = bool(options.get("h1_new_page", True))
+        h1_break_ids = set(int(x) for x in options.get("h1_break_ids", []) if str(x).isdigit())
+        for idx, p in h1_paragraphs:
+            if h1_break_ids:
+                should_break = idx in h1_break_ids
+            else:
+                should_break = h1_new_page
+            if should_break:
+                p.paragraph_format.page_break_before = True
+
+    # 8. Insert TOC & Lists of Tables / Figures / Charts
+    insert_toc = bool(options.get("toc", True))
+    toc_levels = int(options.get("toc_levels", 3))
+    toc_position = str(options.get("toc_position", "first_heading"))
+    list_table = bool(options.get("list_table", False))
+    list_figure = bool(options.get("list_figure", False))
+    list_chart = bool(options.get("list_chart", False))
+    lists_position = str(options.get("lists_position", "after_toc"))
+    lists_own_page = bool(options.get("lists_own_page", True))
+
+    # Find anchor paragraph for TOC insertion
+    anchor_p = None
+    if toc_position == "start":
+        anchor_p = doc.paragraphs[0] if doc.paragraphs else None
+    elif toc_position.startswith("before:"):
+        try:
+            target_id = int(toc_position.split(":", 1)[1])
+            anchor_p = idx_to_p.get(target_id)
+        except ValueError:
+            anchor_p = first_heading_p
+    else:
+        anchor_p = first_heading_p or (doc.paragraphs[0] if doc.paragraphs else None)
+
+    blocks_to_insert: list[tuple[str, str, str]] = []
+    list_blocks: list[tuple[str, str, str]] = []
+    if list_table:
+        list_blocks.append((
+            "DANH MỤC BẢNG",
+            'TOC \\h \\z \\t "Caption Table,1"',
+            "[Nhấn chuột phải → Update Field để cập nhật Danh mục bảng]",
+        ))
+    if list_figure:
+        list_blocks.append((
+            "DANH MỤC HÌNH ẢNH",
+            'TOC \\h \\z \\t "Caption Figure,1"',
+            "[Nhấn chuột phải → Update Field để cập nhật Danh mục hình ảnh]",
+        ))
+    if list_chart:
+        list_blocks.append((
+            "DANH MỤC BIỂU ĐỒ",
+            'TOC \\h \\z \\t "Caption Chart,1"',
+            "[Nhấn chuột phải → Update Field để cập nhật Danh mục biểu đồ]",
+        ))
+
+    toc_block = (
+        "MỤC LỤC",
+        f'TOC \\o "1-{toc_levels}" \\h \\z \\u',
+        "[Nhấn chuột phải → Update Field để Word tự điền Mục lục và số trang]",
+    )
+
+    if lists_position == "before_toc":
+        blocks_to_insert.extend(list_blocks)
+        if insert_toc:
+            blocks_to_insert.append(toc_block)
+    else:
+        if insert_toc:
+            blocks_to_insert.append(toc_block)
+        blocks_to_insert.extend(list_blocks)
+
+    if blocks_to_insert and anchor_p is not None:
+        for b_idx, (title, instr, placeholder) in enumerate(blocks_to_insert):
+            title_p = _insert_paragraph_before(anchor_p, title)
+            title_p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            title_p.paragraph_format.space_before = Pt(6)
+            title_p.paragraph_format.space_after = Pt(10)
+            title_p.paragraph_format.first_line_indent = Cm(0)
+            if b_idx > 0 and lists_own_page:
+                title_p.paragraph_format.page_break_before = True
+            for r in title_p.runs:
+                _set_run_font(r, font_name, 14, body_color, bold=True)
+
+            field_p = _insert_paragraph_before(anchor_p, "")
+            field_p.paragraph_format.first_line_indent = Cm(0)
+            field_p.paragraph_format.space_after = Pt(12)
+            _add_toc_field(field_p, instr, placeholder, font_name=font_name)
+
+        # Put anchor on a new page after TOC/lists
+        anchor_p.paragraph_format.page_break_before = True
+
+    if bool(options.get("update_fields", True)) and blocks_to_insert:
+        _enable_update_fields_on_open(doc)
+
+    # 9. Section-based Page Numbering
+    if bool(options.get("page_numbers", True)):
+        pn_start = str(options.get("pn_start", "first_heading"))
+        pn_start_at = int(options.get("pn_start_at", 1))
+        pn_vertical = str(options.get("page_number_vertical", "footer"))
+        pn_align = ALIGN_MAP.get(str(options.get("page_number_align", "center")), WD_ALIGN_PARAGRAPH.CENTER)
+        pn_format = str(options.get("page_number_format", "decimal"))
+
+        split_target_p = None
+        if pn_start == "first_heading" and first_heading_p is not None:
+            split_target_p = first_heading_p
+        elif pn_start.startswith("from:"):
+            try:
+                tid = int(pn_start.split(":", 1)[1])
+                split_target_p = idx_to_p.get(tid)
+            except ValueError:
+                split_target_p = first_heading_p
+
+        if split_target_p is not None and pn_start != "start":
+            _insert_section_break_before_paragraph(doc, split_target_p)
+            # Reload sections view after XML mutation
+            sections = doc.sections
+            # Front section: no page numbers
+            front_sec = sections[0]
+            _clear_hf(front_sec.header)
+            _clear_hf(front_sec.footer)
+            # Content section(s): independent header/footer + numbered
+            for sec in sections[1:]:
+                sec.header.is_linked_to_previous = False
+                sec.footer.is_linked_to_previous = False
+                _clear_hf(sec.header)
+                _clear_hf(sec.footer)
+                target_hf = sec.header if pn_vertical == "header" else sec.footer
+                _add_page_number_to_hf(target_hf, pn_align, font_name)
+                _set_section_pg_num(sec, pn_start_at, pn_format)
+        else:
+            for sec in doc.sections:
+                _clear_hf(sec.header)
+                _clear_hf(sec.footer)
+                target_hf = sec.header if pn_vertical == "header" else sec.footer
+                _add_page_number_to_hf(target_hf, pn_align, font_name)
+                _set_section_pg_num(sec, pn_start_at, pn_format)
+
+    out = io.BytesIO()
+    doc.save(out)
+    stats = {
+        "headings_applied": len(heading_map),
+        "captions_applied": len(caption_map),
+        "tables_styled": len(doc.tables),
+        "blanks_removed": removed_blanks,
+    }
+    return out.getvalue(), stats
