@@ -53,10 +53,11 @@
   const doneSummary = document.getElementById("done-summary");
   const doneStats = document.getElementById("done-stats");
 
-  // Main Header Tabs (Word Tự Động / Cẩm Nang Viết Luận / Kênh Truyền Thông)
+  // Main Header Tabs (Word Tự Động / Dịch vụ Tiểu Luận / Cẩm Nang Viết Luận / Kênh Truyền Thông)
   const navTabs = Array.from(document.querySelectorAll(".nav-tab"));
   const tabPanels = {
     word: document.getElementById("tab-word"),
+    service: document.getElementById("tab-service"),
     guide: document.getElementById("tab-guide"),
     social: document.getElementById("tab-social"),
   };
@@ -71,6 +72,22 @@
 
   navTabs.forEach((btn) => {
     btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+  });
+
+  // Sub-tabs inside Dịch vụ Tiểu Luận (Bài Mẫu / Bảng Giá)
+  const subtabBtns = Array.from(document.querySelectorAll(".subtab-btn"));
+  const subtabPanels = {
+    samples: document.getElementById("subtab-samples"),
+    pricing: document.getElementById("subtab-pricing"),
+  };
+  subtabBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.subtab;
+      subtabBtns.forEach((b) => b.classList.toggle("active", b.dataset.subtab === target));
+      Object.entries(subtabPanels).forEach(([key, el]) => {
+        if (el) el.hidden = key !== target;
+      });
+    });
   });
 
   // Navigation
