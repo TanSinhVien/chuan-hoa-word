@@ -579,20 +579,30 @@
     applyBtn.disabled = true;
     setStatus(applyStatus, "Đang chuẩn hóa file Word...");
 
+    function valOrPlaceholder(id, fallbackBlank = false) {
+      const el = document.getElementById(id);
+      if (!el) return "";
+      const v = el.value.trim();
+      if (v) return v;
+      if (fallbackBlank) return "";
+      const ph = (el.getAttribute("placeholder") || "").trim();
+      return ph.replace(/^VD:\s*/i, "");
+    }
+
     const payload = {
       file_id: state.fileId,
       cover_page: {
         enabled: coverCheckbox ? coverCheckbox.checked : false,
-        topic: document.getElementById("cov-topic").value.trim(),
+        topic: valOrPlaceholder("cov-topic", false),
         school_key: document.getElementById("cov-school").value,
-        faculty: document.getElementById("cov-faculty").value.trim(),
-        advisor: document.getElementById("cov-advisor").value.trim(),
-        student_name: document.getElementById("cov-student-name").value.trim(),
-        subject: document.getElementById("cov-subject").value.trim(),
-        student_id: document.getElementById("cov-student-id").value.trim(),
-        class_name: document.getElementById("cov-class").value.trim(),
-        city: document.getElementById("cov-city").value.trim(),
-        date: document.getElementById("cov-date").value.trim(),
+        faculty: valOrPlaceholder("cov-faculty", false),
+        advisor: valOrPlaceholder("cov-advisor", true),
+        student_name: valOrPlaceholder("cov-student-name", true),
+        subject: valOrPlaceholder("cov-subject", false),
+        student_id: valOrPlaceholder("cov-student-id", true),
+        class_name: valOrPlaceholder("cov-class", true),
+        city: valOrPlaceholder("cov-city", false),
+        date: valOrPlaceholder("cov-date", false),
       },
       headings: Array.from(state.headings.values())
         .filter((h) => h.selected)
