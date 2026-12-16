@@ -60,50 +60,35 @@ body {
   display: flex;
   align-items: center;
   gap: 10px;
-}
-
-.brand-avatar {
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  object-fit: cover;
-  object-position: center 25%;
-  border: 2px solid var(--border);
-  flex-shrink: 0;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
-}
-
-.brand-text {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+  flex-wrap: wrap;
 }
 
 .brand-logo {
-  height: 24px;
+  height: 32px;
   width: auto;
   object-fit: contain;
   display: block;
 }
 
+.brand-sep {
+  color: var(--border-strong);
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.brand-tagline {
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--text);
+}
+
 .hero-logo {
-  height: 44px;
+  height: 48px;
   width: auto;
   max-width: 100%;
   object-fit: contain;
   display: block;
   margin: 0 auto 14px;
-}
-
-.brand-name {
-  font-weight: 700;
-  font-size: 16px;
-  line-height: 1.2;
-}
-
-.brand-sub {
-  font-size: 12px;
-  color: var(--muted);
 }
 
 .stepper {
@@ -139,7 +124,7 @@ body {
 /* Main */
 .main-content {
   padding-top: 28px;
-  padding-bottom: 64px;
+  padding-bottom: 140px;
 }
 
 /* Upload Card */
@@ -308,6 +293,23 @@ body {
   font-weight: 700;
   padding: 2px 8px;
   border-radius: 999px;
+}
+
+.badge-muted {
+  background: #f1f5f9;
+  color: var(--muted);
+}
+
+.cover-privacy-note {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.cover-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .option-card summary {
@@ -807,36 +809,60 @@ input:focus, select:focus, button:focus-visible {
   margin-top: 4px;
 }
 
-/* Floating Zalo Button */
+/* Floating Action Stack */
 @keyframes zaloPulse {
   0% { box-shadow: 0 4px 16px rgba(0, 104, 255, 0.35), 0 0 0 0 rgba(0, 104, 255, 0.45); }
-  70% { box-shadow: 0 4px 16px rgba(0, 104, 255, 0.35), 0 0 0 12px rgba(0, 104, 255, 0); }
+  70% { box-shadow: 0 4px 16px rgba(0, 104, 255, 0.35), 0 0 0 10px rgba(0, 104, 255, 0); }
   100% { box-shadow: 0 4px 16px rgba(0, 104, 255, 0.35), 0 0 0 0 rgba(0, 104, 255, 0); }
 }
 
-.zalo-float {
+.floating-stack {
   position: fixed;
-  right: 20px;
-  bottom: 22px;
+  right: 18px;
+  bottom: 18px;
   z-index: 45;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 9px;
+}
+
+.float-btn {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 9px 16px 9px 10px;
+  padding: 9px 15px;
   border-radius: 999px;
-  background: linear-gradient(135deg, #0068ff 0%, #0088ff 100%);
-  color: #ffffff;
-  text-decoration: none;
+  border: none;
+  font-family: inherit;
   font-weight: 700;
-  font-size: 14px;
-  box-shadow: 0 4px 16px rgba(0, 104, 255, 0.35);
-  animation: zaloPulse 2.4s infinite;
+  font-size: 13.5px;
+  text-decoration: none;
+  cursor: pointer;
+  color: #ffffff;
   transition: transform 0.15s ease, filter 0.15s ease;
 }
 
-.zalo-float:hover {
+.float-btn:hover {
   transform: translateY(-2px);
   filter: brightness(1.06);
+}
+
+.float-report {
+  background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+  box-shadow: 0 4px 14px rgba(234, 88, 12, 0.32);
+}
+
+.float-donate {
+  background: linear-gradient(135deg, #ec4899 0%, #be185d 100%);
+  box-shadow: 0 4px 14px rgba(190, 24, 93, 0.32);
+}
+
+.zalo-float {
+  padding: 9px 15px 9px 10px;
+  background: linear-gradient(135deg, #0068ff 0%, #0088ff 100%);
+  box-shadow: 0 4px 16px rgba(0, 104, 255, 0.35);
+  animation: zaloPulse 2.4s infinite;
 }
 
 .zalo-badge {
@@ -849,8 +875,72 @@ input:focus, select:focus, button:focus-visible {
   line-height: 1;
 }
 
-.zalo-phone {
-  letter-spacing: 0.2px;
+.zalo-text {
+  font-weight: 600;
+  letter-spacing: 0.1px;
+}
+
+/* Donate Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(4px);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.modal-box {
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+  background: var(--surface);
+  border-radius: 18px;
+  padding: 24px 22px 20px;
+  text-align: center;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.28);
+}
+
+.modal-box h3 {
+  margin: 0 0 6px;
+  font-size: 18px;
+}
+
+.modal-close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: #f1f5f9;
+  color: var(--text);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.modal-close:hover {
+  background: #e2e8f0;
+}
+
+.donate-qr-img {
+  width: 100%;
+  max-width: 310px;
+  height: auto;
+  border-radius: 12px;
+  margin: 12px auto 10px;
+  display: block;
+  border: 1px solid var(--border);
+}
+
+.donate-note {
+  font-size: 13px;
+  font-weight: 600;
+  color: #be185d;
 }
 
 @media (max-width: 860px) {
@@ -863,10 +953,13 @@ input:focus, select:focus, button:focus-visible {
   .upload-card, .done-card, .feedback-card {
     padding: 24px 18px;
   }
-  .zalo-float {
-    right: 12px;
-    bottom: 14px;
-    padding: 8px 13px 8px 8px;
-    font-size: 13px;
+  .floating-stack {
+    right: 10px;
+    bottom: 12px;
+    gap: 7px;
+  }
+  .float-btn {
+    padding: 8px 12px;
+    font-size: 12.5px;
   }
 }

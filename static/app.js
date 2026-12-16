@@ -111,11 +111,13 @@
 
   async function handleFile(file) {
     if (!file.name.toLowerCase().endsWith(".docx")) {
+      fileInput.value = "";
       setStatus(uploadStatus, "Chỉ hỗ trợ định dạng file Word (.docx).", "error");
       return;
     }
     if (file.size > MAX_BYTES) {
-      setStatus(uploadStatus, `File nặng ${formatKB(file.size)}, vượt quá giới hạn 10 MB.`, "error");
+      fileInput.value = "";
+      setStatus(uploadStatus, "File quá 10MB", "error");
       return;
     }
 
@@ -425,6 +427,16 @@
 
     const payload = {
       file_id: state.fileId,
+      cover_page: {
+        enabled: coverEnabled,
+        school: document.getElementById("cov-school").value.trim(),
+        faculty: document.getElementById("cov-faculty").value.trim(),
+        advisor: document.getElementById("cov-advisor").value.trim(),
+        subject: document.getElementById("cov-subject").value.trim(),
+        student_id: document.getElementById("cov-student-id").value.trim(),
+        city: document.getElementById("cov-city").value.trim(),
+        date: document.getElementById("cov-date").value.trim(),
+      },
       headings: Array.from(state.headings.values())
         .filter((h) => h.selected)
         .map((h) => ({ id: h.id, level: h.level })),
@@ -522,6 +534,60 @@
     } finally {
       applyBtn.disabled = false;
     }
+  });
+
+  // Section 0: Cover page Skip toggle
+  let coverEnabled = true;
+  const coverSkipBtn = document.getElementById("cover-skip-btn");
+  const coverFields = document.getElementById("cover-fields");
+  const coverBadge = document.getElementById("cover-state-badge");
+
+  if (coverSkipBtn && coverFields && coverBadge) {
+    coverSkipBtn.addEventListener("click", () => {
+      coverEnabled = !coverEnabled;
+      coverFields.hidden = !coverEnabled;
+      coverSkipBtn.textContent = coverEnabled ? "Bỏ qua" : "Tạo ảnh bìa";
+      coverBadge.textContent = coverEnabled ? "Đang bật" : "Đã bỏ qua";
+      coverBadge.className = coverEnabled ? "badge" : "badge badge-muted";
+    });
+  }
+
+  // Floating "Báo Lỗi" button -> scroll to #feedback-section
+  const floatReportBtn = document.getElementById("float-report-btn");
+  const feedbackSection = document.getElementById("feedback-section");
+  if (floatReportBtn && feedbackSection) {
+    floatReportBtn.addEventListener("click", () => {
+      const cat = document.getElementById("fb-category");
+      if (cat) cat.value = "Báo lỗi định dạng";
+      feedbackSection.scrollIntoView({ behavior: "smooth", block: "start" });
+      setTimeout(() => {
+        const msg = document.getElementById("fb-message");
+        if (msg) msg.focus();
+      }, 450);
+    });
+  }
+
+  // Floating "Góp Quỹ Nuôi Web" modal
+  const floatDonateBtn = document.getElementById("float-donate-btn");
+  const donateModal = document.getElementById("donate-modal");
+  const donateCloseBtn = document.getElementById("donate-close-btn");
+
+  function openDonate() {
+    if (donateModal) donateModal.hidden = false;
+  }
+  function closeDonate() {
+    if (donateModal) donateModal.hidden = true;
+  }
+
+  if (floatDonateBtn) floatDonateBtn.addEventListener("click", openDonate);
+  if (donateCloseBtn) donateCloseBtn.addEventListener("click", closeDonate);
+  if (donateModal) {
+    donateModal.addEventListener("click", (e) => {
+      if (e.target === donateModal) closeDonate();
+    });
+  }
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && donateModal && !donateModal.hidden) closeDonate();
   });
 
   // Feedback star rating & form submission
