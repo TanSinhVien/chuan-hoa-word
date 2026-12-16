@@ -14,12 +14,17 @@ from typing import Any
 
 from docx import Document
 from docx.enum.style import WD_STYLE_TYPE
-from docx.enum.table import WD_TABLE_ALIGNMENT
+from docx.enum.table import WD_ALIGN_VERTICAL, WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement, parse_xml
 from docx.oxml.ns import nsdecls, qn
 from docx.shared import Cm, Pt, RGBColor
 from lxml import etree
+
+try:
+    from PIL import Image as PILImage
+except ImportError:
+    PILImage = None
 
 
 # ---------------------------------------------------------------------------
@@ -342,40 +347,66 @@ SCHOOL_TEMPLATES: dict[str, dict[str, Any]] = {
 }
 
 
+def _set_cover_table_borderless_fixed(table) -> None:
+    """Hide all grid borders and lock fixed column widths for the cover layout table."""
+    tblPr = table._tbl.tblPr
+    for tag in ("w:tblBorders", "w:tblLayout", "w:tblCellMar"):
+        old = tblPr.find(qn(tag))
+        if old is not None:
+            tblPr.remove(old)
+
+    tblPr.append(parse_xml(
+        f'<w:tblBorders {nsdecls("w")}>'
+        '  <w:top w:val="none" w:sz="0" w:space="0" w:color="auto"/>'
+        '  <w:left w:val="none" w:sz="0" w:space="0" w:color="auto"/>'
+        '  <w:bottom w:val="none" w:sz="0" w:space="0" w:color="auto"/>'
+        '  <w:right w:val="none" w:sz="0" w:space="0" w:color="auto"/>'
+        '  <w:insideH w:val="none" w:sz="0" w:space="0" w:color="auto"/>'
+        '  <w:insideV w:val="none" w:sz="0" w:space="0" w:color="auto"/>'
+        "</w:tblBorders>"
+    ))
+    tblLayout = OxmlElement("w:tblLayout")
+    tblLayout.set(qn("w:type"), "fixed")
+    tblPr.append(tblLayout)
+    tblPr.append(parse_xml(
+        f'<w:tblCellMar {nsdecls("w")}>'
+        '  <w:top w:w="0" w:type="dxa"/>'
+        '  <w:left w:w="0" w:type="dxa"/>'
+        '  <w:bottom w:w="0" w:type="dxa"/>'
+        '  <w:right w:w="0" w:type="dxa"/>'
+        "</w:tblCellMar>"
+    ))
+
+
+def _set_cover_row_exact_height(row, height_cm: float) -> None:
+    trPr = row._tr.get_or_add_trPr()
+    trHeight = OxmlElement("w:trHeight")
+    trHeight.set(qn("w:val"), str(int(round(height_cm * 566.929))))
+    trHeight.set(qn("w:hRule"), "exact")
+    trPr.append(trHeight)
+    trPr.append(OxmlElement("w:cantSplit"))
+
+
+def _set_cover_cell_width(cell, width_cm: float) -> None:
+    cell.width = Cm(width_cm)
+    tcPr = cell._tc.get_or_add_tcPr()
+    tcW = tcPr.find(qn("w:tcW"))
+    if tcW is None:
+        tcW = OxmlElement("w:tcW")
+        tcPr.append(tcW)
+    tcW.set(qn("w:w"), str(int(round(width_cm * 566.929))))
+    tcW.set(qn("w:type"), "dxa")
+
+
 def _insert_cover_page(doc: Document, cover: dict[str, Any], font_name: str, body_color: str = "#000000"):
-    """Insert an official Vietnamese university cover page with its own framed Section 0 border and all fields."""
+    """
+    Insert a fixed 6-zone A4 Vietnamese academic cover page (based on tao_bia_tieu_luan.py)
+    inside its own Section 0 with classic double thickThinMediumGap page border.
+    All 4 student/advisor info rows are always printed; blank inputs remain cleanly blank.
+    """
     if not doc.paragraphs:
         doc.add_paragraph("")
     first_p = doc.paragraphs[0]
-
-    def add_line(text: str, size: float, bold: bool = False, italic: bool = False,
-                 align: WD_ALIGN_PARAGRAPH = WD_ALIGN_PARAGRAPH.CENTER,
-                 before: float = 0, after: float = 6, indent_cm: float = 0):
-        p = _insert_paragraph_before(first_p, text, style="Normal")
-        _clear_paragraph_outline(doc, p)
-        p.alignment = align
-        p.paragraph_format.space_before = Pt(before)
-        p.paragraph_format.space_after = Pt(after)
-        p.paragraph_format.line_spacing = 1.3
-        p.paragraph_format.first_line_indent = Cm(0)
-        if indent_cm > 0:
-            p.paragraph_format.left_indent = Cm(indent_cm)
-        for r in p.runs:
-            _set_run_font(r, font_name, size, body_color, bold=bold, italic=italic)
-        return p
-
-    def add_logo(logo_filename: str):
-        logo_path = LOGOS_DIR / logo_filename
-        if not logo_path.exists():
-            return
-        p = _insert_paragraph_before(first_p, "", style="Normal")
-        _clear_paragraph_outline(doc, p)
-        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        p.paragraph_format.space_before = Pt(10)
-        p.paragraph_format.space_after = Pt(14)
-        p.paragraph_format.first_line_indent = Cm(0)
-        run = p.add_run()
-        run.add_picture(str(logo_path), height=Cm(2.9))
 
     school_key = str(cover.get("school_key", "")).strip().lower()
     tpl = SCHOOL_TEMPLATES.get(school_key)
@@ -383,57 +414,168 @@ def _insert_cover_page(doc: Document, cover: dict[str, Any], font_name: str, bod
     faculty = str(cover.get("faculty", "")).strip()
     subject = str(cover.get("subject", "")).strip()
     advisor = str(cover.get("advisor", "")).strip()
+    student_name = str(cover.get("student_name", "")).strip()
     student_id = str(cover.get("student_id", "")).strip()
+    class_name = str(cover.get("class_name", "")).strip()
     city = str(cover.get("city", "")).strip()
     date_str = str(cover.get("date", "")).strip()
 
-    border_color = "0D3B7A"
-    if tpl:
-        border_color = tpl.get("border_color", "0D3B7A")
-        if tpl.get("logo_first"):
-            add_logo(tpl["logo"])
-        if tpl["ministry"] and tpl["ministry"] != tpl["name"]:
-            add_line(tpl["ministry"], 13, bold=False, before=6, after=2)
-        add_line(tpl["name"], 14, bold=True, before=2, after=4)
-        add_line(faculty.upper() if faculty else "KHOA: ..................................................", 13, bold=True, before=0, after=6)
-        add_line(tpl["divider"], 12, bold=False, before=2, after=8)
-        if not tpl.get("logo_first"):
-            add_logo(tpl["logo"])
-        doc_type = tpl["doc_type"]
+    cover_font = font_name or "Times New Roman"
+
+    def add_cell_p(container, text: str, size_pt: float = 13, bold: bool = False,
+                   italic: bool = False, underline: bool = False,
+                   align: WD_ALIGN_PARAGRAPH = WD_ALIGN_PARAGRAPH.CENTER,
+                   before: float = 0, after: float = 0, line_spacing: float = 1.15,
+                   left_indent_cm: float = 0, use_first: bool = False):
+        p = container.paragraphs[0] if use_first else container.add_paragraph()
+        p.style = doc.styles["Normal"]
+        _clear_paragraph_outline(doc, p)
+        p.alignment = align
+        p.paragraph_format.space_before = Pt(before)
+        p.paragraph_format.space_after = Pt(after)
+        p.paragraph_format.line_spacing = line_spacing
+        p.paragraph_format.first_line_indent = Cm(0)
+        if left_indent_cm:
+            p.paragraph_format.left_indent = Cm(left_indent_cm)
+        run = p.add_run(text)
+        _set_run_font(run, cover_font, size_pt, body_color, bold=bold, italic=italic)
+        if underline:
+            run.underline = True
+        return p
+
+    # Build the 6-zone fixed-height borderless grid table, then move it before `first_p`
+    grid = doc.add_table(rows=6, cols=1)
+    grid.alignment = WD_TABLE_ALIGNMENT.CENTER
+    grid.autofit = False
+    _set_cover_table_borderless_fixed(grid)
+
+    zone_heights = [4.2, 4.6, 2.0, 5.4, 6.2, 1.8]  # Total = 24.2 cm (fits cleanly inside 1 A4 page)
+    content_w = 16.0
+    for row, h_cm in zip(grid.rows, zone_heights):
+        _set_cover_row_exact_height(row, h_cm)
+        _set_cover_cell_width(row.cells[0], content_w)
+
+    # Zone 1: Ministry -> University -> Faculty
+    c_header = grid.cell(0, 0)
+    c_header.vertical_alignment = WD_ALIGN_VERTICAL.TOP
+    ministry = (tpl["ministry"] if tpl else "BỘ GIÁO DỤC VÀ ĐÀO TẠO") or "BỘ GIÁO DỤC VÀ ĐÀO TẠO"
+    uni_name = tpl["name"] if tpl else (str(cover.get("school", "")).strip().upper() or "")
+    doc_type = tpl["doc_type"] if tpl else "BÀI TIỂU LUẬN"
+
+    if ministry != uni_name:
+        add_cell_p(c_header, ministry.upper(), size_pt=13, bold=False, before=2, after=3, use_first=True)
+        add_cell_p(c_header, uni_name.upper(), size_pt=13.5, bold=True, after=4)
     else:
-        school_raw = str(cover.get("school", "")).strip()
-        add_line(school_raw.upper() if school_raw else "TRƯỜNG: ..................................................", 14, bold=True, before=6, after=4)
-        add_line(faculty.upper() if faculty else "KHOA: ..................................................", 13, bold=True, before=0, after=16)
-        doc_type = "BÀI TIỂU LUẬN"
+        add_cell_p(c_header, uni_name.upper(), size_pt=13.5, bold=True, before=2, after=4, use_first=True)
 
-    add_line(doc_type, 20, bold=True, before=14, after=8)
-    add_line(
-        f"MÔN HỌC: {subject.upper()}" if subject else "MÔN HỌC: ........................................................",
-        13.5, bold=True, before=2, after=10,
-    )
-    add_line(
-        f"ĐỀ TÀI: {topic.upper()}" if topic else "ĐỀ TÀI: ........................................................................",
-        14.5, bold=True, before=6, after=26,
-    )
+    if faculty:
+        add_cell_p(c_header, faculty.upper(), size_pt=13, bold=True, after=2)
 
-    add_line(
-        f"Giảng viên hướng dẫn: {advisor}" if advisor else "Giảng viên hướng dẫn: ..............................................",
-        13, bold=False, align=WD_ALIGN_PARAGRAPH.LEFT, before=8, after=6, indent_cm=1.8,
-    )
-    add_line(
-        f"Mã sinh viên: {student_id}" if student_id else "Mã sinh viên: ..........................................................",
-        13, bold=False, align=WD_ALIGN_PARAGRAPH.LEFT, before=4, after=6, indent_cm=1.8,
-    )
+    # Zone 2: University Logo (aspect-ratio fitted inside 5.5 x 3.8 cm)
+    c_logo = grid.cell(1, 0)
+    c_logo.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
+    p_logo = c_logo.paragraphs[0]
+    p_logo.style = doc.styles["Normal"]
+    _clear_paragraph_outline(doc, p_logo)
+    p_logo.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p_logo.paragraph_format.space_before = Pt(0)
+    p_logo.paragraph_format.space_after = Pt(0)
+    p_logo.paragraph_format.first_line_indent = Cm(0)
 
-    city_display = city if city else "........................"
-    date_display = date_str if date_str else "ngày ..... tháng ..... năm 2026"
-    last_cover_p = add_line(f"{city_display}, {date_display}", 13, bold=True, italic=False, before=64, after=0)
+    logo_path = (LOGOS_DIR / tpl["logo"]) if tpl else None
+    if logo_path and logo_path.is_file():
+        max_w, max_h = 5.5, 3.8
+        if PILImage is not None:
+            with PILImage.open(logo_path) as im:
+                w_px, h_px = im.size
+            ratio = w_px / max(1, h_px)
+            if max_w / max_h > ratio:
+                final_h = max_h
+                final_w = final_h * ratio
+            else:
+                final_w = max_w
+                final_h = final_w / ratio
+            p_logo.add_run().add_picture(str(logo_path), width=Cm(final_w), height=Cm(final_h))
+        else:
+            p_logo.add_run().add_picture(str(logo_path), height=Cm(3.4))
 
-    # End the Cover Page with its OWN Next Page Section Break containing the double-line colored page border
+    # Zone 3: BÀI TIỂU LUẬN
+    c_title = grid.cell(2, 0)
+    c_title.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
+    add_cell_p(c_title, doc_type.upper(), size_pt=16, bold=True, use_first=True)
+    if subject:
+        add_cell_p(c_title, f"MÔN HỌC: {subject.upper()}", size_pt=13, bold=True, before=4)
+
+    # Zone 4: Đề tài + Tên Đề Tài
+    c_topic = grid.cell(3, 0)
+    c_topic.vertical_alignment = WD_ALIGN_VERTICAL.TOP
+    add_cell_p(
+        c_topic, "Đề tài:", size_pt=13, bold=True, underline=True,
+        align=WD_ALIGN_PARAGRAPH.LEFT, left_indent_cm=0.5, before=6, after=10, use_first=True,
+    )
+    if topic:
+        add_cell_p(c_topic, topic.upper(), size_pt=14.5, bold=True, align=WD_ALIGN_PARAGRAPH.CENTER, line_spacing=1.3)
+
+    # Zone 5: Fixed 4-row Info Block (always displays all 4 labels; blank if empty)
+    c_info = grid.cell(4, 0)
+    c_info.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
+    p_dummy = c_info.paragraphs[0]
+    p_dummy.style = doc.styles["Normal"]
+    p_dummy.paragraph_format.space_before = Pt(0)
+    p_dummy.paragraph_format.space_after = Pt(0)
+    p_dummy.paragraph_format.line_spacing = 1.0
+    _set_run_font(p_dummy.add_run(""), cover_font, 1, body_color)
+
+    info_rows = [
+        ("GIẢNG VIÊN HƯỚNG DẪN:", advisor),
+        ("SINH VIÊN THỰC HIỆN:", student_name),
+        ("MÃ SỐ SINH VIÊN:", student_id),
+        ("LỚP:", class_name),
+    ]
+    info_tbl = c_info.add_table(rows=len(info_rows), cols=3)
+    info_tbl.alignment = WD_TABLE_ALIGNMENT.LEFT
+    info_tbl.autofit = False
+    _set_cover_table_borderless_fixed(info_tbl)
+
+    col_widths = [1.8, 6.2, 8.0]  # Total = 16.0 cm
+    for idx, (label, val) in enumerate(info_rows):
+        row = info_tbl.rows[idx]
+        for ci, w_cm in enumerate(col_widths):
+            _set_cover_cell_width(row.cells[ci], w_cm)
+            row.cells[ci].vertical_alignment = WD_ALIGN_VERTICAL.TOP
+        add_cell_p(row.cells[0], "", size_pt=13, use_first=True)
+        add_cell_p(row.cells[1], label, size_pt=12.5, bold=True, align=WD_ALIGN_PARAGRAPH.LEFT, after=7, use_first=True)
+        add_cell_p(row.cells[2], val, size_pt=13, bold=False, align=WD_ALIGN_PARAGRAPH.LEFT, after=7, use_first=True)
+
+    # Zone 6: City, Date pinned to bottom
+    c_footer = grid.cell(5, 0)
+    c_footer.vertical_alignment = WD_ALIGN_VERTICAL.BOTTOM
+    footer_parts = [p for p in (city, date_str) if p]
+    footer_text = ", ".join(footer_parts) if footer_parts else ""
+    add_cell_p(c_footer, footer_text, size_pt=12.5, bold=True, after=2, use_first=True)
+
+    # Move the cover grid table to the very start of the document (right before `first_p`)
+    first_p._p.addprevious(grid._tbl)
+
+    # Add a tiny 1pt paragraph right after the grid table to hold Section 0's sectPr + double cover border
+    p_sec_end = _insert_paragraph_before(first_p, "", style="Normal")
+    _clear_paragraph_outline(doc, p_sec_end)
+    p_sec_end.paragraph_format.space_before = Pt(0)
+    p_sec_end.paragraph_format.space_after = Pt(0)
+    p_sec_end.paragraph_format.line_spacing = 1.0
+    _set_run_font(p_sec_end.add_run(""), cover_font, 1, body_color)
+
     cover_sectPr = copy.deepcopy(doc.sections[-1]._sectPr)
-    for tag in ("w:headerReference", "w:footerReference", "w:pgNumType", "w:pgBorders"):
+    for tag in ("w:headerReference", "w:footerReference", "w:pgNumType", "w:pgBorders", "w:pgMar"):
         for node in cover_sectPr.findall(qn(tag)):
             cover_sectPr.remove(node)
+
+    # Fixed A4 cover margins matching tao_bia_tieu_luan.py (top 2.0, bottom 2.0, left 3.0, right 2.0 cm)
+    pg_mar = parse_xml(
+        f'<w:pgMar {nsdecls("w")} w:top="1134" w:right="1134" w:bottom="1134" w:left="1701" '
+        'w:header="708" w:footer="708" w:gutter="0"/>'
+    )
+    cover_sectPr.append(pg_mar)
 
     sect_type = cover_sectPr.find(qn("w:type"))
     if sect_type is None:
@@ -441,17 +583,17 @@ def _insert_cover_page(doc: Document, cover: dict[str, Any], font_name: str, bod
         cover_sectPr.append(sect_type)
     sect_type.set(qn("w:val"), "nextPage")
 
+    # Classic thickThinMediumGap double border (matching tao_bia_tieu_luan.py)
     pg_borders = parse_xml(
-        f'<w:pgBorders {nsdecls("w")} w:offsetFrom="page">'
-        f'<w:top w:val="double" w:sz="12" w:space="24" w:color="{border_color}"/>'
-        f'<w:bottom w:val="double" w:sz="12" w:space="24" w:color="{border_color}"/>'
-        f'<w:left w:val="double" w:sz="12" w:space="36" w:color="{border_color}"/>'
-        f'<w:right w:val="double" w:sz="12" w:space="24" w:color="{border_color}"/>'
+        f'<w:pgBorders {nsdecls("w")} w:offsetFrom="text">'
+        '<w:top w:val="thickThinMediumGap" w:sz="24" w:space="24" w:color="000000"/>'
+        '<w:left w:val="thickThinMediumGap" w:sz="24" w:space="24" w:color="000000"/>'
+        '<w:bottom w:val="thickThinMediumGap" w:sz="24" w:space="24" w:color="000000"/>'
+        '<w:right w:val="thickThinMediumGap" w:sz="24" w:space="24" w:color="000000"/>'
         "</w:pgBorders>"
     )
     cover_sectPr.append(pg_borders)
-    last_cover_p._p.get_or_add_pPr().append(cover_sectPr)
-    # No extra page_break_before needed because the nextPage section break already moves TOC/content to page 2
+    p_sec_end._p.get_or_add_pPr().append(cover_sectPr)
     first_p.paragraph_format.page_break_before = False
 
 
