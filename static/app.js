@@ -41,6 +41,10 @@
   const addCaptionResults = document.getElementById("add-caption-results");
 
   const tocPosSelect = document.getElementById("opt-toc-position");
+  const tocCheckbox = document.getElementById("opt-toc");
+  const tocLevelsSelect = document.getElementById("opt-toc-levels");
+  const tocPreviewWrap = document.getElementById("toc-preview-wrap");
+  const tocPreviewLines = document.getElementById("toc-preview-lines");
   const pnStartSelect = document.getElementById("opt-pn-start");
   const presetSelect = document.getElementById("opt-preset");
 
@@ -217,6 +221,7 @@
 
     if (!items.length) {
       headingListEl.innerHTML = '<div class="empty-note">Chưa phát hiện đề mục nào. Dùng ô tìm kiếm bên dưới để thêm thủ công.</div>';
+      renderTocPreview();
       return;
     }
 
@@ -232,6 +237,7 @@
         item.selected = cb.checked;
         headingCountEl.textContent = String(Array.from(state.headings.values()).filter((i) => i.selected).length);
         refreshDynamicSelects();
+        renderTocPreview();
       });
 
       const txt = document.createElement("div");
@@ -251,13 +257,55 @@
       sel.addEventListener("change", () => {
         item.level = Number(sel.value);
         refreshDynamicSelects();
+        renderTocPreview();
       });
 
       row.addEventListener("click", () => showContext(item.id));
       row.append(cb, txt, sel);
       headingListEl.appendChild(row);
     });
+    renderTocPreview();
   }
+
+  function renderTocPreview() {
+    if (!tocPreviewWrap || !tocPreviewLines) return;
+    const enabled = tocCheckbox ? tocCheckbox.checked : true;
+    tocPreviewWrap.hidden = !enabled;
+    if (!enabled) return;
+
+    const maxLevel = tocLevelsSelect ? Number(tocLevelsSelect.value) : 3;
+    const selected = Array.from(state.headings.values())
+      .filter((h) => h.selected && h.level <= maxLevel)
+      .sort((a, b) => a.id - b.id);
+
+    tocPreviewLines.innerHTML = "";
+    if (!selected.length) {
+      tocPreviewLines.innerHTML = '<div class="empty-note" style="font-family:inherit;">Chưa có đề mục nào được chọn để hiển thị trong Mục lục.</div>';
+      return;
+    }
+
+    selected.forEach((h, i) => {
+      const row = document.createElement("div");
+      row.className = `toc-line lvl-${h.level}`;
+
+      const textSpan = document.createElement("span");
+      textSpan.className = "toc-line-text";
+      textSpan.textContent = h.text;
+
+      const dots = document.createElement("span");
+      dots.className = "toc-line-dots";
+
+      const pageSpan = document.createElement("span");
+      pageSpan.className = "toc-line-page";
+      pageSpan.textContent = String(i + 1);
+
+      row.append(textSpan, dots, pageSpan);
+      tocPreviewLines.appendChild(row);
+    });
+  }
+
+  if (tocCheckbox) tocCheckbox.addEventListener("change", renderTocPreview);
+  if (tocLevelsSelect) tocLevelsSelect.addEventListener("change", renderTocPreview);
 
   function renderCaptions() {
     captionListEl.innerHTML = "";
