@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="icon" href="/static/logo-tansinhvien.png?v=1" type="image/png" />
-  <link rel="stylesheet" href="/static/style.css?v=20261216e" />
+  <link rel="stylesheet" href="/static/style.css?v=20261216f" />
 </head>
 <body>
   <header class="topbar">
@@ -78,19 +78,50 @@
           <!-- 0. COVER PAGE -->
           <div class="card" id="cover-card">
             <div class="card-head">
-              <h2>0. Ảnh Bìa <span class="badge badge-muted" id="cover-state-badge">Đang bật</span></h2>
-              <button type="button" id="cover-skip-btn" class="btn btn-secondary btn-sm">Bỏ qua</button>
+              <h2>0. Ảnh Bìa</h2>
+              <label class="cover-toggle">
+                <span>Trình bày</span>
+                <input type="checkbox" id="opt-cover-enabled" />
+              </label>
             </div>
-            <div class="cover-privacy-note">🔒 Dữ liệu tự động xóa sau 30 phút</div>
-            <div id="cover-fields" class="cover-fields">
-              <div class="form-grid-2">
-                <label class="field">
-                  <span>Trường</span>
-                  <input type="text" id="cov-school" placeholder="VD: Trường ĐH Tài chính - Marketing" />
+            <div class="cover-privacy-note">🔒 Dữ liệu tự động xóa sau 30 phút · Mặc định bỏ qua nếu không tích</div>
+            <div id="cover-fields" class="cover-fields" hidden>
+              <label class="field">
+                <span>Tên đề tài</span>
+                <input type="text" id="cov-topic" placeholder="VD: Phân tích dữ liệu bệnh tim bằng Orange Data Mining" />
+              </label>
+
+              <div class="school-row">
+                <label class="field" style="flex:1;">
+                  <span>Trường (12 mẫu có sẵn logo)</span>
+                  <select id="cov-school">
+                    <option value="ufm" selected>Trường ĐH Tài chính – Marketing (UFM)</option>
+                    <option value="neu">ĐH Kinh tế Quốc dân (NEU)</option>
+                    <option value="ueh">ĐH Kinh tế TP. Hồ Chí Minh (UEH)</option>
+                    <option value="ftu">Trường ĐH Ngoại thương (FTU)</option>
+                    <option value="hust">ĐH Bách khoa Hà Nội (HUST)</option>
+                    <option value="vnu">ĐH Quốc gia Hà Nội (VNU)</option>
+                    <option value="vnuhcm">ĐH Quốc gia TP. Hồ Chí Minh (VNU-HCM)</option>
+                    <option value="tmu">Trường ĐH Thương mại (TMU)</option>
+                    <option value="hvtc">Học viện Tài chính (HVTC)</option>
+                    <option value="fpt">Trường ĐH FPT (FPTU)</option>
+                    <option value="hutech">Trường ĐH Công nghệ TP. HCM (HUTECH)</option>
+                    <option value="tdtu">Trường ĐH Tôn Đức Thắng (TDTU)</option>
+                  </select>
                 </label>
+                <div class="school-logo-box" title="Logo trường sẽ tự chèn lên bìa">
+                  <img id="cov-school-logo" src="/static/logos/ufm.png" alt="Logo trường" />
+                </div>
+              </div>
+
+              <div class="form-grid-2">
                 <label class="field">
                   <span>Khoa / Ngành</span>
                   <input type="text" id="cov-faculty" placeholder="VD: Khoa Công nghệ Thông tin" />
+                </label>
+                <label class="field">
+                  <span>Môn học</span>
+                  <input type="text" id="cov-subject" placeholder="VD: Học máy và Phân tích dữ liệu" />
                 </label>
               </div>
               <div class="form-grid-2">
@@ -99,22 +130,18 @@
                   <input type="text" id="cov-advisor" placeholder="VD: TS. Nguyễn Văn A" />
                 </label>
                 <label class="field">
-                  <span>Môn học</span>
-                  <input type="text" id="cov-subject" placeholder="VD: Học máy và Phân tích dữ liệu" />
-                </label>
-              </div>
-              <div class="form-grid-3">
-                <label class="field">
                   <span>Mã Sinh Viên</span>
                   <input type="text" id="cov-student-id" placeholder="VD: 2221001234" />
                 </label>
+              </div>
+              <div class="form-grid-2">
                 <label class="field">
                   <span>Thành phố / Tỉnh</span>
                   <input type="text" id="cov-city" placeholder="VD: TP. Hồ Chí Minh" />
                 </label>
                 <label class="field">
                   <span>Ngày Tháng Năm</span>
-                  <input type="text" id="cov-date" placeholder="VD: 16/12/2026" />
+                  <input type="text" id="cov-date" placeholder="VD: tháng 12 năm 2026" />
                 </label>
               </div>
             </div>
@@ -577,6 +604,6 @@
     </div>
   </div>
 
-  <script src="/static/app.js?v=20261216e" defer></script>
+  <script src="/static/app.js?v=20261216f" defer></script>
 </body>
 </html>
