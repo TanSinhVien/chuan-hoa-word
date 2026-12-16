@@ -234,104 +234,116 @@ SCHOOL_TEMPLATES: dict[str, dict[str, Any]] = {
     "neu": {
         "ministry": "",
         "name": "ĐẠI HỌC KINH TẾ QUỐC DÂN",
-        "divider": "────── ❖ ──────",
+        "divider": "───────────────",
         "doc_type": "BÀI TIỂU LUẬN",
         "logo": "neu.png",
         "logo_first": False,
+        "border_color": "0D3B7A",
     },
     "ueh": {
         "ministry": "BỘ GIÁO DỤC VÀ ĐÀO TẠO",
         "name": "ĐẠI HỌC KINH TẾ TP. HỒ CHÍ MINH",
-        "divider": "━━━━━━━━━━",
+        "divider": "───────────────",
         "doc_type": "TIỂU LUẬN KẾT THÚC HỌC PHẦN",
         "logo": "ueh.png",
         "logo_first": False,
+        "border_color": "005F69",
     },
     "ftu": {
         "ministry": "BỘ GIÁO DỤC VÀ ĐÀO TẠO",
         "name": "TRƯỜNG ĐẠI HỌC NGOẠI THƯƠNG",
-        "divider": "────── ✦ ──────",
+        "divider": "───────────────",
         "doc_type": "TIỂU LUẬN MÔN HỌC",
         "logo": "ftu.png",
         "logo_first": False,
+        "border_color": "9E1B22",
     },
     "ufm": {
         "ministry": "BỘ TÀI CHÍNH",
         "name": "TRƯỜNG ĐẠI HỌC TÀI CHÍNH – MARKETING",
-        "divider": "----- ❧ ▤ ❧ -----",
+        "divider": "───────────────",
         "doc_type": "BÀI TIỂU LUẬN",
         "logo": "ufm.png",
         "logo_first": False,
+        "border_color": "004B91",
     },
     "hust": {
         "ministry": "BỘ GIÁO DỤC VÀ ĐÀO TẠO",
         "name": "ĐẠI HỌC BÁCH KHOA HÀ NỘI",
-        "divider": "────── ❖ ──────",
+        "divider": "───────────────",
         "doc_type": "BÁO CÁO TIỂU LUẬN",
         "logo": "hust.png",
         "logo_first": False,
+        "border_color": "B5121B",
     },
     "vnu": {
         "ministry": "ĐẠI HỌC QUỐC GIA HÀ NỘI",
         "name": "ĐẠI HỌC QUỐC GIA HÀ NỘI",
-        "divider": "────── ❖ ──────",
+        "divider": "───────────────",
         "doc_type": "TIỂU LUẬN CUỐI KỲ",
         "logo": "vnu.png",
         "logo_first": False,
+        "border_color": "007A3D",
     },
     "vnuhcm": {
         "ministry": "ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH",
         "name": "ĐẠI HỌC QUỐC GIA TP. HỒ CHÍ MINH",
-        "divider": "────── ❖ ──────",
+        "divider": "───────────────",
         "doc_type": "TIỂU LUẬN MÔN HỌC",
         "logo": "vnuhcm.png",
         "logo_first": False,
+        "border_color": "004C97",
     },
     "tmu": {
         "ministry": "BỘ GIÁO DỤC VÀ ĐÀO TẠO",
         "name": "TRƯỜNG ĐẠI HỌC THƯƠNG MẠI",
-        "divider": "────── ✦ ──────",
+        "divider": "───────────────",
         "doc_type": "BÀI THẢO LUẬN / TIỂU LUẬN",
         "logo": "tmu.png",
         "logo_first": False,
+        "border_color": "1A237E",
     },
     "hvtc": {
         "ministry": "BỘ TÀI CHÍNH",
         "name": "HỌC VIỆN TÀI CHÍNH",
-        "divider": "────── ❖ ──────",
+        "divider": "───────────────",
         "doc_type": "TIỂU LUẬN MÔN HỌC",
         "logo": "hvtc.png",
         "logo_first": False,
+        "border_color": "0D5C63",
     },
     "fpt": {
         "ministry": "",
         "name": "TRƯỜNG ĐẠI HỌC FPT",
-        "divider": "━━━━━━━━━━━━━━",
+        "divider": "───────────────",
         "doc_type": "BÁO CÁO TIỂU LUẬN / ASSIGNMENT",
         "logo": "fpt.png",
         "logo_first": True,
+        "border_color": "F27024",
     },
     "hutech": {
         "ministry": "BỘ GIÁO DỤC VÀ ĐÀO TẠO",
         "name": "TRƯỜNG ĐẠI HỌC CÔNG NGHỆ TP. HỒ CHÍ MINH",
-        "divider": "────── ✦ ──────",
+        "divider": "───────────────",
         "doc_type": "TIỂU LUẬN KẾT THÚC HỌC PHẦN",
         "logo": "hutech.png",
         "logo_first": False,
+        "border_color": "0054A6",
     },
     "tdtu": {
         "ministry": "TỔNG LIÊN ĐOÀN LAO ĐỘNG VIỆT NAM",
         "name": "TRƯỜNG ĐẠI HỌC TÔN ĐỨC THẮNG",
-        "divider": "────── ❖ ──────",
+        "divider": "───────────────",
         "doc_type": "TIỂU LUẬN MÔN HỌC",
         "logo": "tdtu.png",
         "logo_first": False,
+        "border_color": "C8102E",
     },
 }
 
 
 def _insert_cover_page(doc: Document, cover: dict[str, Any], font_name: str, body_color: str = "#000000"):
-    """Insert an official Vietnamese university cover page with logo at the very beginning of the document."""
+    """Insert an official Vietnamese university cover page with its own framed Section 0 border and all fields."""
     if not doc.paragraphs:
         doc.add_paragraph("")
     first_p = doc.paragraphs[0]
@@ -359,7 +371,7 @@ def _insert_cover_page(doc: Document, cover: dict[str, Any], font_name: str, bod
         p = _insert_paragraph_before(first_p, "", style="Normal")
         _clear_paragraph_outline(doc, p)
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        p.paragraph_format.space_before = Pt(12)
+        p.paragraph_format.space_before = Pt(10)
         p.paragraph_format.space_after = Pt(14)
         p.paragraph_format.first_line_indent = Cm(0)
         run = p.add_run()
@@ -375,45 +387,143 @@ def _insert_cover_page(doc: Document, cover: dict[str, Any], font_name: str, bod
     city = str(cover.get("city", "")).strip()
     date_str = str(cover.get("date", "")).strip()
 
+    border_color = "0D3B7A"
     if tpl:
+        border_color = tpl.get("border_color", "0D3B7A")
         if tpl.get("logo_first"):
             add_logo(tpl["logo"])
         if tpl["ministry"] and tpl["ministry"] != tpl["name"]:
-            add_line(tpl["ministry"], 13, bold=False, before=4, after=2)
+            add_line(tpl["ministry"], 13, bold=False, before=6, after=2)
         add_line(tpl["name"], 14, bold=True, before=2, after=4)
-        if faculty:
-            add_line(faculty.upper(), 13, bold=True, before=0, after=6)
+        add_line(faculty.upper() if faculty else "KHOA: ..................................................", 13, bold=True, before=0, after=6)
         add_line(tpl["divider"], 12, bold=False, before=2, after=8)
         if not tpl.get("logo_first"):
             add_logo(tpl["logo"])
         doc_type = tpl["doc_type"]
     else:
         school_raw = str(cover.get("school", "")).strip()
-        if school_raw:
-            add_line(school_raw.upper(), 14, bold=True, before=6, after=4)
-        if faculty:
-            add_line(faculty.upper(), 13, bold=True, before=0, after=20)
+        add_line(school_raw.upper() if school_raw else "TRƯỜNG: ..................................................", 14, bold=True, before=6, after=4)
+        add_line(faculty.upper() if faculty else "KHOA: ..................................................", 13, bold=True, before=0, after=16)
         doc_type = "BÀI TIỂU LUẬN"
 
-    add_line(doc_type, 20, bold=True, before=16, after=8)
-    if subject:
-        add_line(f"MÔN HỌC: {subject.upper()}", 13.5, bold=True, before=2, after=12)
-    if topic:
-        add_line(f"ĐỀ TÀI: {topic.upper()}", 15, bold=True, before=8, after=28)
-    else:
-        add_line("", 13, before=0, after=24)
+    add_line(doc_type, 20, bold=True, before=14, after=8)
+    add_line(
+        f"MÔN HỌC: {subject.upper()}" if subject else "MÔN HỌC: ........................................................",
+        13.5, bold=True, before=2, after=10,
+    )
+    add_line(
+        f"ĐỀ TÀI: {topic.upper()}" if topic else "ĐỀ TÀI: ........................................................................",
+        14.5, bold=True, before=6, after=26,
+    )
 
-    if advisor:
-        add_line(f"Giảng viên hướng dẫn: {advisor}", 13, bold=False, align=WD_ALIGN_PARAGRAPH.LEFT, before=8, after=6, indent_cm=2.0)
-    if student_id:
-        add_line(f"Mã sinh viên: {student_id}", 13, bold=False, align=WD_ALIGN_PARAGRAPH.LEFT, before=4, after=6, indent_cm=2.0)
+    add_line(
+        f"Giảng viên hướng dẫn: {advisor}" if advisor else "Giảng viên hướng dẫn: ..............................................",
+        13, bold=False, align=WD_ALIGN_PARAGRAPH.LEFT, before=8, after=6, indent_cm=1.8,
+    )
+    add_line(
+        f"Mã sinh viên: {student_id}" if student_id else "Mã sinh viên: ..........................................................",
+        13, bold=False, align=WD_ALIGN_PARAGRAPH.LEFT, before=4, after=6, indent_cm=1.8,
+    )
 
-    footer_parts = [p for p in (city, date_str) if p]
-    if footer_parts:
-        add_line(", ".join(footer_parts), 13, bold=True, italic=False, before=72, after=0)
+    city_display = city if city else "........................"
+    date_display = date_str if date_str else "ngày ..... tháng ..... năm 2026"
+    last_cover_p = add_line(f"{city_display}, {date_display}", 13, bold=True, italic=False, before=64, after=0)
 
-    # Start following content (TOC / Chapter 1) on a new page
-    first_p.paragraph_format.page_break_before = True
+    # End the Cover Page with its OWN Next Page Section Break containing the double-line colored page border
+    cover_sectPr = copy.deepcopy(doc.sections[-1]._sectPr)
+    for tag in ("w:headerReference", "w:footerReference", "w:pgNumType", "w:pgBorders"):
+        for node in cover_sectPr.findall(qn(tag)):
+            cover_sectPr.remove(node)
+
+    sect_type = cover_sectPr.find(qn("w:type"))
+    if sect_type is None:
+        sect_type = OxmlElement("w:type")
+        cover_sectPr.append(sect_type)
+    sect_type.set(qn("w:val"), "nextPage")
+
+    pg_borders = parse_xml(
+        f'<w:pgBorders {nsdecls("w")} w:offsetFrom="page">'
+        f'<w:top w:val="double" w:sz="12" w:space="24" w:color="{border_color}"/>'
+        f'<w:bottom w:val="double" w:sz="12" w:space="24" w:color="{border_color}"/>'
+        f'<w:left w:val="double" w:sz="12" w:space="36" w:color="{border_color}"/>'
+        f'<w:right w:val="double" w:sz="12" w:space="24" w:color="{border_color}"/>'
+        "</w:pgBorders>"
+    )
+    cover_sectPr.append(pg_borders)
+    last_cover_p._p.get_or_add_pPr().append(cover_sectPr)
+    # No extra page_break_before needed because the nextPage section break already moves TOC/content to page 2
+    first_p.paragraph_format.page_break_before = False
+
+
+def _insert_toc_sdt_before(anchor_p, title: str, instruction: str, placeholder: str,
+                           font_name: str = "Times New Roman", body_color: str = "#000000",
+                           page_break_before: bool = False):
+    """
+    Insert a native Microsoft Word Structured Document Tag (<w:sdt>) Table of Contents block
+    so Word shows the interactive gray frame and 1-click 'Update Table...' button at the top.
+    """
+    hex_col = (body_color or "#000000").strip().lstrip("#") or "000000"
+    pb_xml = "<w:pageBreakBefore/>" if page_break_before else ""
+    escaped_title = (
+        title.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    )
+    escaped_instr = (
+        instruction.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    )
+    escaped_ph = (
+        placeholder.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    )
+
+    sdt_xml = (
+        f'<w:sdt {nsdecls("w")}>'
+        '<w:sdtPr>'
+        '<w:docPartObj>'
+        '<w:docPartGallery w:val="Table of Contents"/>'
+        '<w:docPartUnique/>'
+        '</w:docPartObj>'
+        '</w:sdtPr>'
+        '<w:sdtContent>'
+        '<w:p>'
+        f'<w:pPr>{pb_xml}<w:jc w:val="center"/><w:spacing w:before="120" w:after="200"/><w:ind w:firstLine="0"/></w:pPr>'
+        '<w:r>'
+        f'<w:rPr><w:rFonts w:ascii="{font_name}" w:hAnsi="{font_name}" w:cs="{font_name}" w:eastAsia="{font_name}"/>'
+        f'<w:b/><w:color w:val="{hex_col}"/><w:sz w:val="28"/><w:szCs w:val="28"/></w:rPr>'
+        f'<w:t>{escaped_title}</w:t>'
+        '</w:r>'
+        '</w:p>'
+        '<w:p>'
+        '<w:pPr><w:spacing w:after="200"/><w:ind w:firstLine="0"/></w:pPr>'
+        '<w:r>'
+        f'<w:rPr><w:rFonts w:ascii="{font_name}" w:hAnsi="{font_name}" w:cs="{font_name}" w:eastAsia="{font_name}"/>'
+        f'<w:color w:val="{hex_col}"/><w:sz w:val="26"/><w:szCs w:val="26"/></w:rPr>'
+        '<w:fldChar w:fldCharType="begin" w:dirty="true"/>'
+        '</w:r>'
+        '<w:r>'
+        f'<w:rPr><w:rFonts w:ascii="{font_name}" w:hAnsi="{font_name}" w:cs="{font_name}" w:eastAsia="{font_name}"/>'
+        f'<w:color w:val="{hex_col}"/><w:sz w:val="26"/><w:szCs w:val="26"/></w:rPr>'
+        f'<w:instrText xml:space="preserve"> {escaped_instr} </w:instrText>'
+        '</w:r>'
+        '<w:r>'
+        f'<w:rPr><w:rFonts w:ascii="{font_name}" w:hAnsi="{font_name}" w:cs="{font_name}" w:eastAsia="{font_name}"/>'
+        f'<w:color w:val="{hex_col}"/><w:sz w:val="26"/><w:szCs w:val="26"/></w:rPr>'
+        '<w:fldChar w:fldCharType="separate"/>'
+        '</w:r>'
+        '<w:r>'
+        f'<w:rPr><w:rFonts w:ascii="{font_name}" w:hAnsi="{font_name}" w:cs="{font_name}" w:eastAsia="{font_name}"/>'
+        '<w:i/><w:color w:val="64748B"/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr>'
+        f'<w:t>{escaped_ph}</w:t>'
+        '</w:r>'
+        '<w:r>'
+        f'<w:rPr><w:rFonts w:ascii="{font_name}" w:hAnsi="{font_name}" w:cs="{font_name}" w:eastAsia="{font_name}"/>'
+        f'<w:color w:val="{hex_col}"/><w:sz w:val="26"/><w:szCs w:val="26"/></w:rPr>'
+        '<w:fldChar w:fldCharType="end"/>'
+        '</w:r>'
+        '</w:p>'
+        '</w:sdtContent>'
+        '</w:sdt>'
+    )
+    sdt_el = parse_xml(sdt_xml)
+    anchor_p._p.addprevious(sdt_el)
 
 
 def _add_toc_field(paragraph, instruction: str, placeholder: str, font_name: str = "Times New Roman"):
@@ -1136,37 +1246,28 @@ def format_docx(data: bytes, options: dict[str, Any]) -> tuple[bytes, dict[str, 
         if insert_toc:
             _remove_existing_tocs(doc)
         for b_idx, (title, instr, placeholder) in enumerate(blocks_to_insert):
-            title_p = _insert_paragraph_before(anchor_p, title, style="Normal")
-            _clear_paragraph_outline(doc, title_p)
-            title_p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-            title_p.paragraph_format.space_before = Pt(6)
-            title_p.paragraph_format.space_after = Pt(10)
-            title_p.paragraph_format.first_line_indent = Cm(0)
-            if b_idx > 0 and lists_own_page:
-                title_p.paragraph_format.page_break_before = True
-            for r in title_p.runs:
-                _set_run_font(r, font_name, 14, body_color, bold=True)
+            _insert_toc_sdt_before(
+                anchor_p,
+                title=title,
+                instruction=instr,
+                placeholder=placeholder,
+                font_name=font_name,
+                body_color=body_color,
+                page_break_before=(b_idx > 0 and lists_own_page),
+            )
 
-            field_p = _insert_paragraph_before(anchor_p, "")
-            field_p.paragraph_format.first_line_indent = Cm(0)
-            field_p.paragraph_format.space_after = Pt(12)
-            _add_toc_field(field_p, instr, placeholder, font_name=font_name)
-
-        # Put anchor on a new page after TOC/lists
+        # Put anchor on a new page after TOC/lists (cleared below if a nextPage Section Break is inserted right before it)
         anchor_p.paragraph_format.page_break_before = True
 
     if bool(options.get("update_fields", True)) and blocks_to_insert:
         _enable_update_fields_on_open(doc)
 
-    # 8b. Optional Cover Page (Mục 0. Ảnh Bìa)
+    # 8b. Optional Cover Page (Mục 0. Ảnh Bìa — creates Section 0 with framed double border)
     cover_cfg = options.get("cover_page") or {}
+    cover_inserted = False
     if bool(cover_cfg.get("enabled", False)):
-        has_any_cover_val = any(
-            str(cover_cfg.get(k, "")).strip()
-            for k in ("school_key", "topic", "school", "faculty", "subject", "advisor", "student_id", "city", "date")
-        )
-        if has_any_cover_val:
-            _insert_cover_page(doc, cover_cfg, font_name=font_name, body_color=body_color)
+        _insert_cover_page(doc, cover_cfg, font_name=font_name, body_color=body_color)
+        cover_inserted = True
 
     # 9. Section-based Page Numbering
     if bool(options.get("page_numbers", True)):
@@ -1187,24 +1288,34 @@ def format_docx(data: bytes, options: dict[str, Any]) -> tuple[bytes, dict[str, 
                 split_target_p = first_heading_p
 
         if split_target_p is not None and pn_start != "start":
+            # Avoid blank page from having both nextPage section break AND page_break_before
+            split_target_p.paragraph_format.page_break_before = False
             _insert_section_break_before_paragraph(doc, split_target_p)
-            # Reload sections view after XML mutation
             sections = doc.sections
-            # Front section: no page numbers
-            front_sec = sections[0]
-            _clear_hf(front_sec.header)
-            _clear_hf(front_sec.footer)
-            # Content section(s): independent header/footer + numbered
-            for sec in sections[1:]:
+            # Front section(s) (Cover + TOC): no page numbers
+            for front_sec in sections[:-1]:
+                front_sec.header.is_linked_to_previous = False
+                front_sec.footer.is_linked_to_previous = False
+                _clear_hf(front_sec.header)
+                _clear_hf(front_sec.footer)
+            # Content section: independent header/footer + numbered starting at pn_start_at
+            content_sec = sections[-1]
+            content_sec.header.is_linked_to_previous = False
+            content_sec.footer.is_linked_to_previous = False
+            _clear_hf(content_sec.header)
+            _clear_hf(content_sec.footer)
+            target_hf = content_sec.header if pn_vertical == "header" else content_sec.footer
+            _add_page_number_to_hf(target_hf, pn_align, font_name)
+            _set_section_pg_num(content_sec, pn_start_at, pn_format)
+        else:
+            sections = doc.sections
+            start_idx = 1 if cover_inserted and len(sections) > 1 else 0
+            for front_sec in sections[:start_idx]:
+                _clear_hf(front_sec.header)
+                _clear_hf(front_sec.footer)
+            for sec in sections[start_idx:]:
                 sec.header.is_linked_to_previous = False
                 sec.footer.is_linked_to_previous = False
-                _clear_hf(sec.header)
-                _clear_hf(sec.footer)
-                target_hf = sec.header if pn_vertical == "header" else sec.footer
-                _add_page_number_to_hf(target_hf, pn_align, font_name)
-                _set_section_pg_num(sec, pn_start_at, pn_format)
-        else:
-            for sec in doc.sections:
                 _clear_hf(sec.header)
                 _clear_hf(sec.footer)
                 target_hf = sec.header if pn_vertical == "header" else sec.footer
