@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="icon" href="/static/logo-tansinhvien.png?v=1" type="image/png" />
-  <link rel="stylesheet" href="/static/style.css?v=20261216g" />
+  <link rel="stylesheet" href="/static/style.css?v=20261216h" />
 </head>
 <body>
   <header class="topbar">
@@ -199,6 +199,15 @@
               <input type="checkbox" id="opt-update-fields" checked />
               <span>Bật tự động cập nhật số trang khi mở bằng Word</span>
             </label>
+
+            <!-- LIVE TOC PAGE PREVIEW -->
+            <div class="toc-preview-wrap" id="toc-preview-wrap">
+              <div class="toc-preview-label">👁 Xem trước Mục lục (tự cập nhật theo đề mục đã chọn)</div>
+              <div class="toc-paper" id="toc-preview-paper">
+                <div class="toc-paper-title">MỤC LỤC</div>
+                <div id="toc-preview-lines" class="toc-paper-lines"></div>
+              </div>
+            </div>
           </div>
 
           <!-- 3. CAPTIONS & LISTS (Detailed list collapsed by default, options always visible) -->
@@ -673,6 +682,6 @@
     </div>
   </div>
 
-  <script src="/static/app.js?v=20261216g" defer></script>
+  <script src="/static/app.js?v=20261216h" defer></script>
 </body>
 </html>
