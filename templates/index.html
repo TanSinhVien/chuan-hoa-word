@@ -8,18 +8,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="icon" href="/static/avatar.jpg?v=2" type="image/jpeg" />
-  <link rel="stylesheet" href="/static/style.css?v=20261216c" />
+  <link rel="icon" href="/static/logo-tansinhvien.png?v=1" type="image/png" />
+  <link rel="stylesheet" href="/static/style.css?v=20261216d" />
 </head>
 <body>
   <header class="topbar">
     <div class="container topbar-inner">
       <div class="brand">
-        <img src="/static/avatar.jpg" alt="TanSinhVien" class="brand-avatar" />
-        <div class="brand-text">
-          <img src="/static/logo-tansinhvien.png?v=1" alt="TânSinhViên" class="brand-logo" />
-          <div class="brand-sub">Tansinhvien - Mục lục Tự Động Word</div>
-        </div>
+        <img src="/static/logo-tansinhvien.png?v=1" alt="TânSinhViên" class="brand-logo" />
+        <span class="brand-sep">-</span>
+        <span class="brand-tagline">Mục lục Tự Động Word</span>
       </div>
 
       <nav class="stepper" aria-label="Các bước xử lý">
@@ -69,6 +67,51 @@
       <div class="workspace-grid">
         <!-- LEFT COLUMN: STRUCTURE -->
         <div class="col-left">
+          <!-- 0. COVER PAGE -->
+          <div class="card" id="cover-card">
+            <div class="card-head">
+              <h2>0. Ảnh Bìa <span class="badge badge-muted" id="cover-state-badge">Đang bật</span></h2>
+              <button type="button" id="cover-skip-btn" class="btn btn-secondary btn-sm">Bỏ qua</button>
+            </div>
+            <div class="cover-privacy-note">🔒 Dữ liệu tự động xóa sau 30 phút</div>
+            <div id="cover-fields" class="cover-fields">
+              <div class="form-grid-2">
+                <label class="field">
+                  <span>Trường</span>
+                  <input type="text" id="cov-school" placeholder="VD: Trường ĐH Tài chính - Marketing" />
+                </label>
+                <label class="field">
+                  <span>Khoa / Ngành</span>
+                  <input type="text" id="cov-faculty" placeholder="VD: Khoa Công nghệ Thông tin" />
+                </label>
+              </div>
+              <div class="form-grid-2">
+                <label class="field">
+                  <span>Giáo Viên Hướng Dẫn</span>
+                  <input type="text" id="cov-advisor" placeholder="VD: TS. Nguyễn Văn A" />
+                </label>
+                <label class="field">
+                  <span>Môn học</span>
+                  <input type="text" id="cov-subject" placeholder="VD: Học máy và Phân tích dữ liệu" />
+                </label>
+              </div>
+              <div class="form-grid-3">
+                <label class="field">
+                  <span>Mã Sinh Viên</span>
+                  <input type="text" id="cov-student-id" placeholder="VD: 2221001234" />
+                </label>
+                <label class="field">
+                  <span>Thành phố / Tỉnh</span>
+                  <input type="text" id="cov-city" placeholder="VD: TP. Hồ Chí Minh" />
+                </label>
+                <label class="field">
+                  <span>Ngày Tháng Năm</span>
+                  <input type="text" id="cov-date" placeholder="VD: 16/12/2026" />
+                </label>
+              </div>
+            </div>
+          </div>
+
           <!-- 1. HEADINGS -->
           <div class="card">
             <div class="card-head">
@@ -461,12 +504,33 @@
     </section>
   </main>
 
-  <!-- FLOATING ZALO BUTTON -->
-  <a href="https://zalo.me/0934335181" target="_blank" rel="noopener noreferrer" class="zalo-float" aria-label="Liên hệ Zalo 0934.335.181">
-    <span class="zalo-badge">Zalo</span>
-    <span class="zalo-phone">0934.335.181</span>
-  </a>
+  <!-- FLOATING ACTION STACK -->
+  <div class="floating-stack" aria-label="Hỗ trợ nhanh">
+    <button type="button" id="float-report-btn" class="float-btn float-report" aria-label="Báo lỗi">
+      <span aria-hidden="true">🐞</span>
+      <span>Báo Lỗi</span>
+    </button>
+    <button type="button" id="float-donate-btn" class="float-btn float-donate" aria-label="Góp Quỹ Nuôi Web">
+      <span aria-hidden="true">💖</span>
+      <span>Góp Quỹ Nuôi Web</span>
+    </button>
+    <a href="https://zalo.me/0934335181" target="_blank" rel="noopener noreferrer" class="float-btn zalo-float" aria-label="Hỗ trợ Tiểu Luận Zalo 0934.335.181">
+      <span class="zalo-badge">Zalo</span>
+      <span class="zalo-text">Hỗ trợ Tiểu Luận · <strong>0934.335.181</strong></span>
+    </a>
+  </div>
 
-  <script src="/static/app.js?v=20261216c" defer></script>
+  <!-- DONATE MODAL -->
+  <div id="donate-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="donate-title">
+    <div class="modal-box">
+      <button type="button" id="donate-close-btn" class="modal-close" aria-label="Đóng">×</button>
+      <h3 id="donate-title">💖 Góp Quỹ Nuôi Web TânSinhViên</h3>
+      <p class="muted">Quét mã QR MoMo / VietQR bên dưới để ủng hộ duy trì máy chủ miễn phí cho sinh viên nhé!</p>
+      <img src="/static/donate-qr.jpg?v=1" alt="Mã QR MoMo Góp Quỹ Nuôi Web" class="donate-qr-img" />
+      <div class="donate-note">Cảm ơn bạn rất nhiều vì đã đồng hành cùng TânSinhViên!</div>
+    </div>
+  </div>
+
+  <script src="/static/app.js?v=20261216d" defer></script>
 </body>
 </html>
