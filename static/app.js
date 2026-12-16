@@ -449,8 +449,9 @@
     const payload = {
       file_id: state.fileId,
       cover_page: {
-        enabled: coverEnabled,
-        school: document.getElementById("cov-school").value.trim(),
+        enabled: coverCheckbox ? coverCheckbox.checked : false,
+        topic: document.getElementById("cov-topic").value.trim(),
+        school_key: document.getElementById("cov-school").value,
         faculty: document.getElementById("cov-faculty").value.trim(),
         advisor: document.getElementById("cov-advisor").value.trim(),
         subject: document.getElementById("cov-subject").value.trim(),
@@ -557,19 +558,22 @@
     }
   });
 
-  // Section 0: Cover page Skip toggle
-  let coverEnabled = true;
-  const coverSkipBtn = document.getElementById("cover-skip-btn");
+  // Section 0: Cover page checkbox ("Trình bày", unchecked by default) & school logo preview
+  const coverCheckbox = document.getElementById("opt-cover-enabled");
   const coverFields = document.getElementById("cover-fields");
-  const coverBadge = document.getElementById("cover-state-badge");
+  const covSchoolSelect = document.getElementById("cov-school");
+  const covSchoolLogo = document.getElementById("cov-school-logo");
 
-  if (coverSkipBtn && coverFields && coverBadge) {
-    coverSkipBtn.addEventListener("click", () => {
-      coverEnabled = !coverEnabled;
-      coverFields.hidden = !coverEnabled;
-      coverSkipBtn.textContent = coverEnabled ? "Bỏ qua" : "Tạo ảnh bìa";
-      coverBadge.textContent = coverEnabled ? "Đang bật" : "Đã bỏ qua";
-      coverBadge.className = coverEnabled ? "badge" : "badge badge-muted";
+  if (coverCheckbox && coverFields) {
+    coverFields.hidden = !coverCheckbox.checked;
+    coverCheckbox.addEventListener("change", () => {
+      coverFields.hidden = !coverCheckbox.checked;
+    });
+  }
+
+  if (covSchoolSelect && covSchoolLogo) {
+    covSchoolSelect.addEventListener("change", () => {
+      covSchoolLogo.src = `/static/logos/${covSchoolSelect.value}.png`;
     });
   }
 
