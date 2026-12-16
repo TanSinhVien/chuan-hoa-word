@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="icon" href="/static/logo-tansinhvien.png?v=1" type="image/png" />
-  <link rel="stylesheet" href="/static/style.css?v=20261216i" />
+  <link rel="stylesheet" href="/static/style.css?v=20261216j" />
 </head>
 <body>
   <header class="topbar">
@@ -131,8 +131,18 @@
                   <input type="text" id="cov-advisor" placeholder="VD: TS. Nguyễn Văn A" />
                 </label>
                 <label class="field">
+                  <span>Sinh Viên Thực Hiện</span>
+                  <input type="text" id="cov-student-name" placeholder="VD: Nguyễn Văn B" />
+                </label>
+              </div>
+              <div class="form-grid-2">
+                <label class="field">
                   <span>Mã Sinh Viên</span>
                   <input type="text" id="cov-student-id" placeholder="VD: 2221001234" />
+                </label>
+                <label class="field">
+                  <span>Lớp</span>
+                  <input type="text" id="cov-class" placeholder="VD: 22D1KT01" />
                 </label>
               </div>
               <div class="form-grid-2">
@@ -492,6 +502,11 @@
 
         <div id="done-stats" class="stats-row"></div>
 
+        <div class="step3-donate-box">
+          <img src="/static/donate-qr.jpg?v=1" alt="Mã QR ủng hộ TânSinhViên" class="step3-donate-qr" />
+          <p class="step3-donate-caption">💖 Ủng hộ mình 1k, 2k ít nhiều mình nhận hết ạ!</p>
+        </div>
+
         <a id="download-link" class="btn btn-primary btn-lg" href="#" download>Tải file đã chuẩn hóa (.docx)</a>
 
         <div class="guide-box">
@@ -685,6 +700,6 @@
     </div>
   </div>
 
-  <script src="/static/app.js?v=20261216i" defer></script>
+  <script src="/static/app.js?v=20261216j" defer></script>
 </body>
 </html>
