@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="icon" href="/static/logo-tansinhvien.png?v=1" type="image/png" />
-  <link rel="stylesheet" href="/static/style.css?v=20261216h" />
+  <link rel="stylesheet" href="/static/style.css?v=20261216i" />
 </head>
 <body>
   <header class="topbar">
@@ -199,15 +199,6 @@
               <input type="checkbox" id="opt-update-fields" checked />
               <span>Bật tự động cập nhật số trang khi mở bằng Word</span>
             </label>
-
-            <!-- LIVE TOC PAGE PREVIEW -->
-            <div class="toc-preview-wrap" id="toc-preview-wrap">
-              <div class="toc-preview-label">👁 Xem trước Mục lục (tự cập nhật theo đề mục đã chọn)</div>
-              <div class="toc-paper" id="toc-preview-paper">
-                <div class="toc-paper-title">MỤC LỤC</div>
-                <div id="toc-preview-lines" class="toc-paper-lines"></div>
-              </div>
-            </div>
           </div>
 
           <!-- 3. CAPTIONS & LISTS (Detailed list collapsed by default, options always visible) -->
@@ -255,23 +246,6 @@
               </div>
             </details>
           </div>
-        </div>
-
-        <!-- RIGHT COLUMN: FORMATTING OPTIONS -->
-        <div class="col-right">
-          <details class="option-card">
-            <summary>Kiểu định dạng có sẵn</summary>
-            <div class="option-body">
-              <label class="field">
-                <span>Chọn nhanh bộ chuẩn</span>
-                <select id="opt-preset">
-                  <option value="thesis" selected>Chuẩn luận văn / tiểu luận (Times New Roman 13, lề 3.5-2-2.5-2.5)</option>
-                  <option value="report">Báo cáo / tài liệu nội bộ (Calibri 12, giãn dòng 1.3)</option>
-                  <option value="custom">Tùy chỉnh</option>
-                </select>
-              </label>
-            </div>
-          </details>
 
           <details class="option-card" open>
             <summary>Font, cỡ chữ &amp; màu chữ</summary>
@@ -316,6 +290,20 @@
                 <label class="field"><span>Trên</span><input type="number" id="opt-margin-top" value="2.5" min="0.5" max="6" step="0.1" /></label>
                 <label class="field"><span>Dưới</span><input type="number" id="opt-margin-bottom" value="2.5" min="0.5" max="6" step="0.1" /></label>
               </div>
+            </div>
+          </details>
+
+          <details class="option-card">
+            <summary>Kiểu định dạng có sẵn</summary>
+            <div class="option-body">
+              <label class="field">
+                <span>Chọn nhanh bộ chuẩn</span>
+                <select id="opt-preset">
+                  <option value="thesis" selected>Chuẩn luận văn / tiểu luận (Times New Roman 13, lề 3.5-2-2.5-2.5)</option>
+                  <option value="report">Báo cáo / tài liệu nội bộ (Calibri 12, giãn dòng 1.3)</option>
+                  <option value="custom">Tùy chỉnh</option>
+                </select>
+              </label>
             </div>
           </details>
 
@@ -471,6 +459,21 @@
             </div>
           </details>
         </div>
+
+        <!-- RIGHT COLUMN: LIVE A4 TOC PREVIEW (STICKY) -->
+        <aside class="col-right preview-col" aria-label="Xem trước Mục lục tự động">
+          <div class="card preview-card" id="toc-preview-wrap">
+            <div class="card-head">
+              <h2>👁 Mẫu Mục lục tự động <span id="toc-preview-count" class="badge">0</span></h2>
+              <span id="toc-preview-meta" class="hint">Times New Roman · A4</span>
+            </div>
+            <div class="toc-paper toc-paper-full" id="toc-preview-paper">
+              <div class="toc-paper-title">MỤC LỤC</div>
+              <div id="toc-preview-lines" class="toc-paper-lines"></div>
+              <div id="toc-preview-extras"></div>
+            </div>
+          </div>
+        </aside>
       </div>
 
       <!-- STICKY APPLY BAR -->
@@ -682,6 +685,6 @@
     </div>
   </div>
 
-  <script src="/static/app.js?v=20261216h" defer></script>
+  <script src="/static/app.js?v=20261216i" defer></script>
 </body>
 </html>
