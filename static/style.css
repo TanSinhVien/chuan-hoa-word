@@ -934,6 +934,34 @@ input:focus, select:focus, button:focus-visible {
   font-weight: 600;
 }
 
+.step3-donate-box {
+  margin: 0 auto 20px;
+  padding: 14px 18px;
+  max-width: 280px;
+  background: #fdf2f8;
+  border: 1px solid #fbcfe8;
+  border-radius: 14px;
+  text-align: center;
+}
+
+.step3-donate-qr {
+  width: 190px;
+  max-width: 100%;
+  height: auto;
+  border-radius: 10px;
+  display: block;
+  margin: 0 auto 8px;
+  border: 1px solid #f9a8d4;
+}
+
+.step3-donate-caption {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: #be185d;
+  line-height: 1.4;
+}
+
 .guide-box {
   text-align: left;
   background: #f8fafc;
