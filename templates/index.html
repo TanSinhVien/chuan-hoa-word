@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="icon" href="/static/logo-tansinhvien.png?v=1" type="image/png" />
-  <link rel="stylesheet" href="/static/style.css?v=20261216d" />
+  <link rel="stylesheet" href="/static/style.css?v=20261216e" />
 </head>
 <body>
   <header class="topbar">
@@ -20,15 +20,23 @@
         <span class="brand-tagline">Mục lục Tự Động Word</span>
       </div>
 
-      <nav class="stepper" aria-label="Các bước xử lý">
-        <button type="button" class="step-pill active" id="pill-step1" data-step="1">1. Tải file lên</button>
-        <button type="button" class="step-pill" id="pill-step2" data-step="2" disabled>2. Chỉnh &amp; định dạng</button>
-        <button type="button" class="step-pill" id="pill-step3" data-step="3" disabled>3. Hoàn tất &amp; tải về</button>
+      <nav class="main-nav" aria-label="Điều hướng chính">
+        <button type="button" class="nav-tab active" data-tab="word">Word Tự Động</button>
+        <button type="button" class="nav-tab" data-tab="guide">Cẩm Nang Viết Luận</button>
+        <button type="button" class="nav-tab" data-tab="social">Kênh Truyền Thông</button>
       </nav>
     </div>
   </header>
 
   <main class="container main-content">
+    <!-- TAB 1: WORD TỰ ĐỘNG -->
+    <div id="tab-word" class="tab-panel">
+      <nav class="stepper stepper-sub" aria-label="Các bước xử lý">
+        <button type="button" class="step-pill active" id="pill-step1" data-step="1">1. Tải file lên</button>
+        <button type="button" class="step-pill" id="pill-step2" data-step="2" disabled>2. Chỉnh &amp; định dạng</button>
+        <button type="button" class="step-pill" id="pill-step3" data-step="3" disabled>3. Hoàn tất &amp; tải về</button>
+      </nav>
+
     <!-- STEP 1: UPLOAD -->
     <section id="step1-screen" class="stage-section">
       <div class="upload-card">
@@ -455,6 +463,41 @@
         </div>
       </div>
     </section>
+    </div><!-- /#tab-word -->
+
+    <!-- TAB 2: CẨM NANG VIẾT LUẬN -->
+    <section id="tab-guide" class="tab-panel" hidden>
+      <div class="info-card">
+        <div class="info-icon" aria-hidden="true">📚</div>
+        <h1>Cẩm Nang Viết Luận</h1>
+        <p class="subtitle">Chuyên mục tổng hợp kinh nghiệm viết tiểu luận, báo cáo thực tập &amp; khóa luận đang được cập nhật. Mời bạn quay lại sau nhé!</p>
+      </div>
+    </section>
+
+    <!-- TAB 3: KÊNH TRUYỀN THÔNG -->
+    <section id="tab-social" class="tab-panel" hidden>
+      <div class="info-card">
+        <h1>Kênh Truyền Thông TânSinhViên</h1>
+        <p class="subtitle">Theo dõi các kênh chính thức của TânSinhViên để xem mẹo làm Word và tiểu luận nhanh nhất.</p>
+        <div class="social-grid">
+          <a href="#tiktok" class="social-card social-tiktok" target="_blank" rel="noopener noreferrer">
+            <div class="social-badge">TikTok</div>
+            <div class="social-title">TikTok TânSinhViên</div>
+            <div class="social-desc">Video ngắn mẹo định dạng &amp; tiểu luận</div>
+          </a>
+          <a href="#facebook" class="social-card social-facebook" target="_blank" rel="noopener noreferrer">
+            <div class="social-badge">Facebook</div>
+            <div class="social-title">Facebook TânSinhViên</div>
+            <div class="social-desc">Cộng đồng chia sẻ tài liệu &amp; hỏi đáp</div>
+          </a>
+          <a href="#youtube" class="social-card social-youtube" target="_blank" rel="noopener noreferrer">
+            <div class="social-badge">YouTube</div>
+            <div class="social-title">YouTube TânSinhViên</div>
+            <div class="social-desc">Hướng dẫn chi tiết Word &amp; viết luận A–Z</div>
+          </a>
+        </div>
+      </div>
+    </section>
 
     <!-- FEEDBACK SECTION -->
     <section id="feedback-section" class="feedback-card" aria-label="Góp ý kiến">
@@ -516,7 +559,10 @@
     </button>
     <a href="https://zalo.me/0934335181" target="_blank" rel="noopener noreferrer" class="float-btn zalo-float" aria-label="Hỗ trợ Tiểu Luận Zalo 0934.335.181">
       <span class="zalo-badge">Zalo</span>
-      <span class="zalo-text">Hỗ trợ Tiểu Luận · <strong>0934.335.181</strong></span>
+      <span class="zalo-lines">
+        <span class="zalo-line-top">Hỗ trợ Tiểu Luận</span>
+        <span class="zalo-line-num">0934.335.181</span>
+      </span>
     </a>
   </div>
 
@@ -531,6 +577,6 @@
     </div>
   </div>
 
-  <script src="/static/app.js?v=20261216d" defer></script>
+  <script src="/static/app.js?v=20261216e" defer></script>
 </body>
 </html>
