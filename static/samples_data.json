@@ -1,29 +1,20 @@
 [
   {
-    "id": "T18",
-    "subject": "Tư tưởng Hồ Chí Minh",
-    "title": "Tư tưởng Hồ Chí Minh về đại đoàn kết dân tộc",
-    "file": "Tieu_luan_Tu_tuong_Ho_Chi_Minh_Dai_doan_ket_dan_toc.docx",
-    "sizeKB": 875,
-    "pages": "~20 trang",
-    "desc": "Đầy đủ bìa mẫu, mục lục tự động, 3 chương lý luận – thực trạng 2021–2025 – giải pháp + 4 bảng & 5 biểu đồ."
-  },
-  {
     "id": "T01",
     "subject": "Triết học Mác – Lênin",
     "title": "Quan điểm duy vật biện chứng về mối quan hệ giữa vật chất và ý thức, và ý nghĩa với sinh viên",
     "file": "Tieu_luan_Triet_hoc_Mac_Lenin_Vat_chat_va_Y_thuc.docx",
-    "sizeKB": 296,
-    "pages": "~18 trang",
-    "desc": "Phân tích biện chứng vật chất – ý thức, liên hệ thực tiễn học tập & định hướng nghề nghiệp của sinh viên hiện nay."
+    "sizeKB": 297,
+    "pages": "~18–22 trang",
+    "desc": "Phân tích biện chứng vật chất – ý thức, liên hệ thực tiễn học tập & định hướng nghề nghiệp sinh viên."
   },
   {
     "id": "T02",
     "subject": "Triết học Mác – Lênin",
     "title": "Quy luật lượng – chất và việc áp dụng vào học tập của sinh viên",
     "file": "Tieu_luan_Triet_hoc_Mac_Lenin_Quy_luat_luong_chat.docx",
-    "sizeKB": 406,
-    "pages": "~18 trang",
+    "sizeKB": 407,
+    "pages": "~18–22 trang",
     "desc": "Sơ đồ hóa quy luật chuyển hóa lượng – chất, liên hệ lộ trình tích lũy kiến thức, tín chỉ & ngoại ngữ đại học."
   },
   {
@@ -31,8 +22,8 @@
     "subject": "Triết học Mác – Lênin",
     "title": "Quy luật mâu thuẫn và vận dụng vào phát triển kinh tế thị trường ở Việt Nam",
     "file": "Tieu_luan_Quy_luat_mau_thuan_va_KTTT_Viet_Nam.docx",
-    "sizeKB": 237,
-    "pages": "~18 trang",
+    "sizeKB": 238,
+    "pages": "~18–22 trang",
     "desc": "Phân tích thống nhất và đấu tranh của các mặt đối lập gắn với thực tiễn phát triển KTTT định hướng XHCN."
   },
   {
@@ -40,8 +31,8 @@
     "subject": "Triết học Mác – Lênin",
     "title": "Phép biện chứng về cái chung – cái riêng, nguyên nhân – kết quả",
     "file": "Tieu_luan_Triet_hoc_Mac_Lenin_Cai_chung_Cai_rieng_Nguyen_nhan_Ket_qua.docx",
-    "sizeKB": 190,
-    "pages": "~18 trang",
+    "sizeKB": 192,
+    "pages": "~18–22 trang",
     "desc": "Hệ thống hai cặp phạm trù cơ bản kèm bảng so sánh, dẫn chứng thực tiễn Việt Nam & bài học phương pháp luận."
   },
   {
@@ -49,8 +40,260 @@
     "subject": "Triết học Mác – Lênin",
     "title": "Quan hệ giữa lực lượng sản xuất và quan hệ sản xuất ở Việt Nam hiện nay",
     "file": "Tieu_luan_Triet_hoc_Mac_Lenin_LLSX_va_QHSX.docx",
-    "sizeKB": 625,
-    "pages": "~20 trang",
-    "desc": "Quy luật quan hệ sản xuất phù hợp với trình độ LLSX, phân tích bối cảnh chuyển đổi số & kinh tế tư nhân Việt Nam."
+    "sizeKB": 627,
+    "pages": "~18–22 trang",
+    "desc": "Quy luật QHSX phù hợp với trình độ LLSX, phân tích bối cảnh chuyển đổi số & kinh tế tư nhân Việt Nam."
+  },
+  {
+    "id": "T06",
+    "subject": "Triết học Mác – Lênin",
+    "title": "Vấn đề con người trong triết học Mác và việc phát triển nguồn nhân lực",
+    "file": "Tieu_luan_Van_de_con_nguoi_trong_triet_hoc_Mac_va_phat_trien_nguon_nhan_luc.docx",
+    "sizeKB": 745,
+    "pages": "~18–22 trang",
+    "desc": "Bản chất con người theo triết học Mác gắn với chiến lược đào tạo & nâng cao chất lượng nguồn nhân lực Việt Nam."
+  },
+  {
+    "id": "T07",
+    "subject": "Triết học Mác – Lênin",
+    "title": "Lý luận nhận thức: thực tiễn là tiêu chuẩn của chân lý",
+    "file": "Tieu_luan_Triet_hoc_Mac_Lenin_Thuc_tien_la_tieu_chuan_cua_chan_ly.docx",
+    "sizeKB": 186,
+    "pages": "~18–22 trang",
+    "desc": "Vai trò quyết định của thực tiễn đối với nhận thức, bài học học đi đôi với hành & kiểm chứng tri thức."
+  },
+  {
+    "id": "T08",
+    "subject": "Kinh tế chính trị Mác – Lênin",
+    "title": "Hàng hóa sức lao động và thị trường lao động ở Việt Nam",
+    "file": "Tieu_luan_Hang_hoa_suc_lao_dong_va_thi_truong_lao_dong_Viet_Nam.docx",
+    "sizeKB": 1017,
+    "pages": "~18–22 trang",
+    "desc": "Lý luận hàng hóa sức lao động kết hợp số liệu thị trường lao động, tỷ lệ qua đào tạo & giải pháp nhân lực trẻ."
+  },
+  {
+    "id": "T09",
+    "subject": "Kinh tế chính trị Mác – Lênin",
+    "title": "Lý luận giá trị thặng dư và ý nghĩa với doanh nghiệp hiện nay",
+    "file": "Tieu_luan_Ly_luan_gia_tri_thang_du_va_y_nghia_voi_doanh_nghiep.docx",
+    "sizeKB": 373,
+    "pages": "~18–22 trang",
+    "desc": "Phân tích giá trị thặng dư tuyệt đối/tương đối và vận dụng nâng cao năng suất, đổi mới công nghệ tại doanh nghiệp."
+  },
+  {
+    "id": "T10",
+    "subject": "Kinh tế chính trị Mác – Lênin",
+    "title": "Kinh tế thị trường định hướng xã hội chủ nghĩa ở Việt Nam",
+    "file": "Tieu_luan_KTTT_dinh_huong_XHCN_Viet_Nam.docx",
+    "sizeKB": 371,
+    "pages": "~18–22 trang",
+    "desc": "Đặc trưng mô hình KTTT định hướng XHCN, thành tựu tăng trưởng & giải pháp hoàn thiện thể chế kinh tế."
+  },
+  {
+    "id": "T11",
+    "subject": "Kinh tế chính trị Mác – Lênin",
+    "title": "Công nghiệp hóa, hiện đại hóa gắn với Cách mạng công nghiệp 4.0",
+    "file": "Tieu_luan_CNH_HDH_CMCN_4_0.docx",
+    "sizeKB": 274,
+    "pages": "~18–22 trang",
+    "desc": "Nội dung CNH–HĐH trong kỷ nguyên số, AI/tự động hóa và lộ trình chuyển đổi số doanh nghiệp Việt Nam."
+  },
+  {
+    "id": "T12",
+    "subject": "Kinh tế chính trị Mác – Lênin",
+    "title": "Hội nhập kinh tế quốc tế: cơ hội và thách thức",
+    "file": "Tieu_luan_KTCT_Mac_Lenin_Hoi_nhap_KTQT.docx",
+    "sizeKB": 377,
+    "pages": "~18–22 trang",
+    "desc": "Tác động của các FTA thế hệ mới (EVFTA, CPTPP, RCEP) đến xuất nhập khẩu, FDI & năng lực cạnh tranh."
+  },
+  {
+    "id": "T13",
+    "subject": "Kinh tế chính trị Mác – Lênin",
+    "title": "Lợi ích kinh tế và vai trò của Nhà nước trong việc điều hòa lợi ích",
+    "file": "Tieu_luan_Loi_ich_kinh_te_va_vai_tro_cua_Nha_nuoc.docx",
+    "sizeKB": 878,
+    "pages": "~18–22 trang",
+    "desc": "Quan hệ lợi ích kinh tế giữa các chủ thể và công cụ chính sách tài khóa, an sinh xã hội điều hòa lợi ích."
+  },
+  {
+    "id": "T14",
+    "subject": "Chủ nghĩa xã hội khoa học",
+    "title": "Sứ mệnh lịch sử của giai cấp công nhân Việt Nam",
+    "file": "Tieu_luan_Su_menh_lich_su_giai_cap_cong_nhan_Viet_Nam.docx",
+    "sizeKB": 228,
+    "pages": "~18–22 trang",
+    "desc": "Đặc điểm giai cấp công nhân Việt Nam hiện đại trong thời kỳ chuyển đổi số và giải pháp xây dựng đội ngũ."
+  },
+  {
+    "id": "T15",
+    "subject": "Chủ nghĩa xã hội khoa học",
+    "title": "Dân chủ xã hội chủ nghĩa và nhà nước pháp quyền",
+    "file": "Tieu_luan_Dan_chu_XHCN_va_Nha_nuoc_phap_quyen.docx",
+    "sizeKB": 200,
+    "pages": "~18–22 trang",
+    "desc": "Bản chất dân chủ XHCN, đặc trưng Nhà nước pháp quyền XHCN Việt Nam & cải cách hành chính, chính phủ số."
+  },
+  {
+    "id": "T16",
+    "subject": "Chủ nghĩa xã hội khoa học",
+    "title": "Gia đình trong thời kỳ quá độ và những biến đổi hiện nay",
+    "file": "Tieu_luan_CNXHKH_Gia_dinh_trong_thoi_ky_qua_do.docx",
+    "sizeKB": 324,
+    "pages": "~18–22 trang",
+    "desc": "Chức năng gia đình, xu hướng biến đổi quy mô – cấu trúc gia đình Việt Nam hiện đại & xây dựng gia đình hạnh phúc."
+  },
+  {
+    "id": "T17",
+    "subject": "Chủ nghĩa xã hội khoa học",
+    "title": "Vấn đề dân tộc và tôn giáo ở Việt Nam",
+    "file": "Tieu_luan_CNXHKH_Dan_toc_va_Ton_giao_Viet_Nam.docx",
+    "sizeKB": 369,
+    "pages": "~18–22 trang",
+    "desc": "Chính sách đại đoàn kết 54 dân tộc, tự do tín ngưỡng tôn giáo và đảm bảo phát triển bền vững vùng đồng bào."
+  },
+  {
+    "id": "T18",
+    "subject": "Tư tưởng Hồ Chí Minh",
+    "title": "Tư tưởng Hồ Chí Minh về đại đoàn kết dân tộc",
+    "file": "Tieu_luan_Tu_tuong_Ho_Chi_Minh_Dai_doan_ket_dan_toc.docx",
+    "sizeKB": 877,
+    "pages": "~18–22 trang",
+    "desc": "Vai trò, lực lượng và phương thức xây dựng khối đại đoàn kết toàn dân tộc gắn với thực tiễn 2021–2025."
+  },
+  {
+    "id": "T19",
+    "subject": "Tư tưởng Hồ Chí Minh",
+    "title": "Tư tưởng Hồ Chí Minh về đạo đức và việc rèn luyện đạo đức của sinh viên",
+    "file": "Tieu_luan_Tu_tuong_Ho_Chi_Minh_ve_dao_duc_va_ren_luyen_dao_duc_sinh_vien.docx",
+    "sizeKB": 206,
+    "pages": "~18–22 trang",
+    "desc": "Chuẩn mực đạo đức cách mạng Cần – Kiệm – Liêm – Chính và giải pháp rèn luyện đạo đức sinh viên thời đại số."
+  },
+  {
+    "id": "T20",
+    "subject": "Tư tưởng Hồ Chí Minh",
+    "title": "Tư tưởng Hồ Chí Minh về con người và giáo dục thanh niên",
+    "file": "Tieu_luan_Tu_tuong_Ho_Chi_Minh_ve_con_nguoi_va_giao_duc_thanh_nien.docx",
+    "sizeKB": 168,
+    "pages": "~18–22 trang",
+    "desc": "Quan điểm “vì lợi ích trăm năm trồng người” và vận dụng trong phát triển thế hệ trẻ Việt Nam hiện nay."
+  },
+  {
+    "id": "T21",
+    "subject": "Tư tưởng Hồ Chí Minh",
+    "title": "Tư tưởng Hồ Chí Minh về Nhà nước của dân, do dân, vì dân",
+    "file": "Tieu_luan_Tu_tuong_Ho_Chi_Minh_Nha_nuoc_cua_dan_do_dan_vi_dan.docx",
+    "sizeKB": 318,
+    "pages": "~18–22 trang",
+    "desc": "Hệ thống quan điểm xây dựng Nhà nước trong sạch, vững mạnh và vận dụng cải cách hành chính phục vụ nhân dân."
+  },
+  {
+    "id": "T22",
+    "subject": "Tư tưởng Hồ Chí Minh",
+    "title": "Tư tưởng Hồ Chí Minh về phòng, chống tham nhũng và lãng phí",
+    "file": "Tieu_luan_Tu_tuong_Ho_Chi_Minh_Phong_chong_tham_nhung_lang_phi.docx",
+    "sizeKB": 227,
+    "pages": "~18–22 trang",
+    "desc": "Nhận diện “giặc nội xâm” theo tư tưởng Hồ Chí Minh và thực tiễn công tác phòng, chống tham nhũng tiêu cực hiện nay."
+  },
+  {
+    "id": "T23",
+    "subject": "Lịch sử Đảng Cộng sản Việt Nam",
+    "title": "Hoàn cảnh ra đời và ý nghĩa của Cương lĩnh chính trị đầu tiên (1930)",
+    "file": "Tieu_luan_Cuong_linh_chinh_tri_dau_tien_1930.docx",
+    "sizeKB": 125,
+    "pages": "~18–22 trang",
+    "desc": "Bối cảnh lịch sử 1930, nội dung cốt lõi Chánh cương vắn tắt – Sách lược vắn tắt & giá trị lý luận đến hôm nay."
+  },
+  {
+    "id": "T24",
+    "subject": "Lịch sử Đảng Cộng sản Việt Nam",
+    "title": "Đường lối đổi mới từ Đại hội VI (1986)",
+    "file": "Tieu_luan_Duong_loi_Doi_moi_Dai_hoi_VI_1986.docx",
+    "sizeKB": 245,
+    "pages": "~18–22 trang",
+    "desc": "Bối cảnh bước ngoặt 1986, nội dung đổi mới tư duy kinh tế và thành tựu gần 40 năm Đổi mới đất nước."
+  },
+  {
+    "id": "T25",
+    "subject": "Lịch sử Đảng Cộng sản Việt Nam",
+    "title": "Cách mạng tháng Tám 1945: nguyên nhân thắng lợi và bài học kinh nghiệm",
+    "file": "Tieu_luan_Cach_mang_thang_Tam_1945.docx",
+    "sizeKB": 156,
+    "pages": "~18–22 trang",
+    "desc": "Nghệ thuật chớp thời cơ, tổng khởi nghĩa 1945, nguyên nhân thắng lợi và bài học vận dụng cho xây dựng đất nước."
+  },
+  {
+    "id": "T26",
+    "subject": "Lịch sử Đảng Cộng sản Việt Nam",
+    "title": "Đường lối kháng chiến chống Pháp và chống Mỹ",
+    "file": "Tieu_luan_Duong_loi_khang_chien_chong_Phap_va_chong_My.docx",
+    "sizeKB": 240,
+    "pages": "~18–22 trang",
+    "desc": "Phân tích đường lối toàn dân – toàn diện – lâu dài – tự lực cánh sinh qua hai cuộc kháng chiến giải phóng dân tộc."
+  },
+  {
+    "id": "T27",
+    "subject": "Pháp luật đại cương",
+    "title": "Vi phạm pháp luật và trách nhiệm pháp lý của sinh viên",
+    "file": "Tieu_Luan_Vi_Pham_Phap_Luat_Va_Trach_Nhiem_Phap_Ly_Cua_Sinh_Vien.docx",
+    "sizeKB": 727,
+    "pages": "~18–22 trang",
+    "desc": "Cấu thành vi phạm pháp luật, 4 loại trách nhiệm pháp lý và thực trạng nâng cao ý thức pháp luật sinh viên."
+  },
+  {
+    "id": "T28",
+    "subject": "Pháp luật đại cương",
+    "title": "Bạo lực học đường và bạo lực gia đình nhìn từ góc độ pháp luật",
+    "file": "Tieu_Luan_Bao_Luc_Gia_Dinh_Goc_Do_Phap_Luat.docx",
+    "sizeKB": 201,
+    "pages": "~18–22 trang",
+    "desc": "Khung pháp lý hiện hành (Luật Phòng, chống bạo lực gia đình 2022), thực trạng xử lý & giải pháp bảo vệ nạn nhân."
+  },
+  {
+    "id": "T29",
+    "subject": "Pháp luật đại cương",
+    "title": "Luật An ninh mạng và hành vi xâm phạm danh dự, nhân phẩm trên mạng",
+    "file": "Tieu_luan_Luat_An_ninh_mang_va_xam_pham_danh_du_nhan_pham_tren_mang.docx",
+    "sizeKB": 684,
+    "pages": "~18–22 trang",
+    "desc": "Quy định Luật An ninh mạng, chế tài hành chính – hình sự đối với bôi nhọ trên MXH & khuyến nghị cho sinh viên."
+  },
+  {
+    "id": "T30",
+    "subject": "Pháp luật đại cương",
+    "title": "Quyền và nghĩa vụ của công dân theo Hiến pháp 2013",
+    "file": "Tieu_luan_Quyen_va_Nghia_vu_Cong_dan_Hien_phap_2013.docx",
+    "sizeKB": 262,
+    "pages": "~18–22 trang",
+    "desc": "Hệ thống quyền con người, quyền & nghĩa vụ cơ bản của công dân theo Chương II Hiến pháp 2013 và thực tiễn thực thi."
+  },
+  {
+    "id": "T31",
+    "subject": "Pháp luật đại cương",
+    "title": "Hợp đồng lao động và Luật Hôn nhân và gia đình tại Việt Nam",
+    "file": "Tieu_luan_Hop_dong_lao_dong_va_Luat_Hon_nhan_va_gia_dinh_Viet_Nam.docx",
+    "sizeKB": 198,
+    "pages": "~18–22 trang",
+    "desc": "Quy định Bộ luật Lao động 2019 về giao kết HĐLĐ cho sinh viên đi làm thêm & khung pháp lý Luật HN&GĐ hiện hành."
+  },
+  {
+    "id": "T32",
+    "subject": "Kinh tế & Quản trị cơ sở",
+    "title": "Marketing căn bản: phân tích chiến lược Marketing-mix 4P của Vinamilk, Highlands, Trung Nguyên, Biti's",
+    "file": "Tieu_luan_Marketing_Can_Ban_4P_Vinamilk_Highlands_TrungNguyen_Bitis.docx",
+    "sizeKB": 515,
+    "pages": "~18–22 trang",
+    "desc": "So sánh đối chiếu 4P (Product – Price – Place – Promotion) của 4 thương hiệu Việt hàng đầu kèm bảng ma trận & biểu đồ."
+  },
+  {
+    "id": "T33",
+    "subject": "Kinh tế & Quản trị cơ sở",
+    "title": "Quản trị học: phong cách lãnh đạo, tạo động lực cho nhân viên, văn hóa doanh nghiệp",
+    "file": "Tieu_luan_Quan_tri_hoc_Lanh_dao_Dong_luc_Van_hoa_DN.docx",
+    "sizeKB": 426,
+    "pages": "~18–22 trang",
+    "desc": "Phân tích các học thuyết động lực (Maslow, Herzberg), mô hình phong cách lãnh đạo & xây dựng văn hóa doanh nghiệp thực tiễn."
   }
 ]

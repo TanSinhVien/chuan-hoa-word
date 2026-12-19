@@ -1120,7 +1120,7 @@
 
   if (sampleSearch) sampleSearch.addEventListener("input", renderSampleCards);
   if (sampleGrid) {
-    fetch("/static/samples_data.json?v=20261219e")
+    fetch("/static/samples_data.json?v=20261219f")
       .then((r) => (r.ok ? r.json() : []))
       .then((list) => {
         allSamples = Array.isArray(list) ? list : [];
