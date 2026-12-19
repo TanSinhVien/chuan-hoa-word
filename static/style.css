@@ -2020,24 +2020,19 @@ input:focus, select:focus, button:focus-visible {
   color: #0f172a;
 }
 
-.guide-photo-wrap {
+.guide-photo-wrap,
+.guide-2d-wrap {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 2 / 1;
   overflow: hidden;
-  background: #f1f5f9;
+  background: #f8fafc;
 }
 
-.guide-photo-wrap img {
+.guide-svg-2d {
   width: 100%;
   height: 100%;
-  object-fit: cover;
   display: block;
-  transition: transform 0.35s ease;
-}
-
-.guide-card-visual:hover .guide-photo-wrap img {
-  transform: scale(1.04);
 }
 
 .guide-num-pill {
@@ -2046,12 +2041,13 @@ input:focus, select:focus, button:focus-visible {
   left: 10px;
   padding: 4px 10px;
   border-radius: 999px;
-  background: rgba(15, 23, 42, 0.78);
-  backdrop-filter: blur(4px);
+  background: #1e293b;
   color: #ffffff;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.2px;
+  line-height: 1.2;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.16);
 }
 
 .guide-card-thumb {
@@ -2231,4 +2227,85 @@ input:focus, select:focus, button:focus-visible {
 .chk-no {
   color: #94a3b8;
   font-weight: 700;
+}
+
+/* === BÀI MẪU LIBRARY === */
+.samples-head {
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.samples-head h3 {
+  margin: 0 0 4px;
+  font-size: 18px;
+  color: #0f172a;
+}
+
+.samples-head p {
+  margin: 0;
+  font-size: 13px;
+}
+
+.sample-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  text-align: left;
+}
+
+.sample-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border-radius: 14px;
+  border: 1.5px solid #e2e8f0;
+  background: #ffffff;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.sample-card:hover {
+  transform: translateY(-2px);
+  border-color: #93c5fd;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.07);
+}
+
+.sample-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sample-meta {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.sample-card h4 {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.4;
+  color: #0f172a;
+}
+
+.sample-card p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  flex: 1;
+}
+
+.sample-card-actions {
+  margin-top: 6px;
+  display: flex;
+  gap: 8px;
+}
+
+@media (max-width: 860px) {
+  .sample-grid {
+    grid-template-columns: 1fr;
+  }
 }

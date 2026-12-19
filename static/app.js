@@ -1050,6 +1050,88 @@
       if (pricingBtn) pricingBtn.click();
     });
   }
+
+  // Dynamic Bài Mẫu Library (/static/samples_data.json)
+  const sampleGrid = document.getElementById("sample-grid");
+  const sampleSearch = document.getElementById("sample-search");
+  const sampleCatBar = document.getElementById("sample-cat-bar");
+  const sampleCountBadge = document.getElementById("sample-count-badge");
+  let allSamples = [];
+  let activeSampleSubject = "ALL";
+
+  function renderSampleCards() {
+    if (!sampleGrid) return;
+    const q = normalizeGuideText(sampleSearch ? sampleSearch.value.trim() : "");
+    const filtered = allSamples.filter((s) => {
+      if (activeSampleSubject !== "ALL" && s.subject !== activeSampleSubject) return false;
+      if (q) {
+        const hay = normalizeGuideText(`${s.subject} ${s.title} ${s.desc || ""}`);
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+    if (sampleCountBadge) sampleCountBadge.textContent = `${filtered.length} / ${allSamples.length} bài mẫu`;
+    sampleGrid.innerHTML = "";
+    if (!filtered.length) {
+      sampleGrid.innerHTML = '<div class="empty-note" style="grid-column:1/-1;text-align:center;padding:20px;">Không tìm thấy bài mẫu phù hợp. Nhắn Zalo 0934.335.181 để nhận bài theo đề tài riêng!</div>';
+      return;
+    }
+    filtered.forEach((s) => {
+      const card = document.createElement("div");
+      card.className = "sample-card";
+      const dlHref = `/static/samples/${encodeURIComponent(s.file)}`;
+      card.innerHTML = `
+        <div class="sample-card-top">
+          <span class="service-tag">${escapeHtml(s.subject)}</span>
+          <span class="sample-meta">DOCX · ${escapeHtml(s.pages || "Chuẩn A4")}${s.sizeKB ? ` · ${s.sizeKB} KB` : ""}</span>
+        </div>
+        <h4>${escapeHtml(s.title)}</h4>
+        <p class="muted">${escapeHtml(s.desc || "Bài tiểu luận mẫu chuẩn A4 đầy đủ bìa, mục lục tự động, bảng biểu và tài liệu tham khảo.")}</p>
+        <div class="sample-card-actions">
+          <a href="${dlHref}" download="${escapeHtml(s.file)}" class="btn btn-primary btn-sm">⬇️ Tải file Word (.docx)</a>
+        </div>
+      `;
+      sampleGrid.appendChild(card);
+    });
+  }
+
+  function buildSampleSubjects() {
+    if (!sampleCatBar) return;
+    const counts = new Map();
+    allSamples.forEach((s) => counts.set(s.subject, (counts.get(s.subject) || 0) + 1));
+    const cats = [{ key: "ALL", label: `Tất cả (${allSamples.length})` }].concat(
+      Array.from(counts.entries()).map(([k, c]) => ({ key: k, label: `${k} (${c})` }))
+    );
+    sampleCatBar.innerHTML = "";
+    cats.forEach((c) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `cat-chip${activeSampleSubject === c.key ? " active" : ""}`;
+      btn.textContent = c.label;
+      btn.addEventListener("click", () => {
+        activeSampleSubject = c.key;
+        sampleCatBar.querySelectorAll(".cat-chip").forEach((el) => el.classList.remove("active"));
+        btn.classList.add("active");
+        renderSampleCards();
+      });
+      sampleCatBar.appendChild(btn);
+    });
+  }
+
+  if (sampleSearch) sampleSearch.addEventListener("input", renderSampleCards);
+  if (sampleGrid) {
+    fetch("/static/samples_data.json?v=20261219e")
+      .then((r) => (r.ok ? r.json() : []))
+      .then((list) => {
+        allSamples = Array.isArray(list) ? list : [];
+        buildSampleSubjects();
+        renderSampleCards();
+      })
+      .catch(() => {
+        allSamples = [];
+        renderSampleCards();
+      });
+  }
   document.querySelectorAll(".pick-pkg-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       if (ordPackage && btn.dataset.pkg) ordPackage.value = btn.dataset.pkg;
