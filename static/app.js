@@ -806,40 +806,197 @@
     if (e.key === "Escape" && donateModal && !donateModal.hidden) closeDonate();
   });
 
-  // Render 10 Cẩm Nang Viết Luận articles (from /static/guides.js)
+  // Render 50 Cẩm Nang Viết Luận articles (async from /static/guides_data.json + SVG visuals)
   const guideGrid = document.getElementById("guide-grid");
   const guideListView = document.getElementById("guide-list-view");
   const guideReaderView = document.getElementById("guide-reader-view");
   const guideBackBtn = document.getElementById("guide-back-btn");
+  const guideCopyLinkBtn = document.getElementById("guide-copy-link-btn");
   const guideTryToolBtn = document.getElementById("guide-try-tool-btn");
+  const guideToServiceBtn = document.getElementById("guide-to-service-btn");
+  const guideSearchInput = document.getElementById("guide-search");
+  const guideCatBar = document.getElementById("guide-cat-bar");
+  const guideCountBadge = document.getElementById("guide-count-badge");
+  const guideReaderVisual = document.getElementById("guide-reader-visual");
+  const guidePrevNext = document.getElementById("guide-prev-next");
+  const guideRelatedWrap = document.getElementById("guide-related-wrap");
+  const guideRelatedGrid = document.getElementById("guide-related-grid");
+  const readProgressBar = document.getElementById("read-progress");
+
+  let allGuides = [];
+  let activeGuideCat = "ALL";
+  let currentOpenGuide = null;
+
+  const normalizeGuideText = (s) =>
+    String(s || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/đ/g, "d")
+      .replace(/Đ/g, "d")
+      .toLowerCase();
+
+  function updateReadProgress() {
+    if (!readProgressBar) return;
+    if (!guideReaderView || guideReaderView.hidden || (tabPanels.guide && tabPanels.guide.hidden)) {
+      readProgressBar.style.width = "0%";
+      return;
+    }
+    const h = document.documentElement.scrollHeight - window.innerHeight;
+    readProgressBar.style.width = h > 0 ? `${Math.min(100, Math.round((window.scrollY / h) * 100))}%` : "0%";
+  }
+  window.addEventListener("scroll", updateReadProgress, { passive: true });
 
   function openGuideArticle(article) {
-    if (!guideListView || !guideReaderView) return;
+    if (!guideListView || !guideReaderView || !article) return;
+    currentOpenGuide = article;
     document.getElementById("guide-reader-tag").textContent = article.tag;
-    document.getElementById("guide-reader-date").textContent = `Đăng ngày ${article.date}`;
+    document.getElementById("guide-reader-date").textContent = `🕒 ${article.readMin || 5} phút đọc · Cập nhật ${article.date}`;
     document.getElementById("guide-reader-title").textContent = article.title;
+    if (guideReaderVisual && window.getGuideSvg) {
+      guideReaderVisual.innerHTML = window.getGuideSvg(article.visual, article.id);
+    }
     document.getElementById("guide-reader-body").innerHTML = article.content;
+
+    // Prev / Next navigation
+    if (guidePrevNext) {
+      const idx = allGuides.findIndex((g) => g.id === article.id);
+      const prevG = idx > 0 ? allGuides[idx - 1] : null;
+      const nextG = idx >= 0 && idx + 1 < allGuides.length ? allGuides[idx + 1] : null;
+      guidePrevNext.innerHTML = "";
+      if (prevG) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "btn btn-secondary btn-sm";
+        b.textContent = `← Cẩm nang Số ${prevG.id}`;
+        b.addEventListener("click", () => openGuideArticle(prevG));
+        guidePrevNext.appendChild(b);
+      } else {
+        guidePrevNext.appendChild(document.createElement("span"));
+      }
+      if (nextG) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "btn btn-secondary btn-sm";
+        b.textContent = `Cẩm nang Số ${nextG.id} →`;
+        b.addEventListener("click", () => openGuideArticle(nextG));
+        guidePrevNext.appendChild(b);
+      } else {
+        guidePrevNext.appendChild(document.createElement("span"));
+      }
+    }
+
+    // Related guides (internal linking)
+    if (guideRelatedWrap && guideRelatedGrid) {
+      const byId = new Map(allGuides.map((g) => [g.id, g]));
+      const rels = (article.related || []).map((rid) => byId.get(rid)).filter((g) => g && g.id !== article.id).slice(0, 4);
+      guideRelatedGrid.innerHTML = "";
+      if (rels.length) {
+        rels.forEach((rg) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "rel-card";
+          btn.innerHTML = `
+            <span class="service-tag">${escapeHtml(rg.tag)}</span>
+            <strong>${escapeHtml(rg.title)}</strong>
+            <span class="muted">🕒 ${rg.readMin || 5} phút đọc →</span>
+          `;
+          btn.addEventListener("click", () => openGuideArticle(rg));
+          guideRelatedGrid.appendChild(btn);
+        });
+        guideRelatedWrap.hidden = false;
+      } else {
+        guideRelatedWrap.hidden = true;
+      }
+    }
+
     guideListView.hidden = true;
     guideReaderView.hidden = false;
     window.scrollTo({ top: 0, behavior: "smooth" });
+    setTimeout(updateReadProgress, 120);
   }
 
-  if (guideGrid && Array.isArray(window.CAM_NANG_ARTICLES)) {
-    window.CAM_NANG_ARTICLES.forEach((art) => {
+  function renderGuideCards() {
+    if (!guideGrid) return;
+    const q = normalizeGuideText(guideSearchInput ? guideSearchInput.value.trim() : "");
+    const filtered = allGuides.filter((art) => {
+      if (activeGuideCat !== "ALL" && art.tag !== activeGuideCat) return false;
+      if (q) {
+        const hay = normalizeGuideText(`${art.id} ${art.tag} ${art.title} ${art.excerpt}`);
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    if (guideCountBadge) guideCountBadge.textContent = `${filtered.length} / ${allGuides.length} bài`;
+    guideGrid.innerHTML = "";
+    if (!filtered.length) {
+      guideGrid.innerHTML = '<div class="empty-note" style="grid-column:1/-1;text-align:center;padding:24px;">Không tìm thấy bài cẩm nang phù hợp. Thử từ khóa khác như AI, Turnitin, Word, SPSS...</div>';
+      return;
+    }
+
+    filtered.forEach((art) => {
       const card = document.createElement("button");
       card.type = "button";
-      card.className = "guide-card";
+      card.className = "guide-card guide-card-visual";
+      const thumbSvg = window.getGuideSvg ? window.getGuideSvg(art.visual, art.id) : "";
       card.innerHTML = `
-        <div class="guide-card-top">
-          <span class="service-tag">${escapeHtml(art.tag)}</span>
-          <span class="guide-date">🕒 ${escapeHtml(art.date)}</span>
+        <div class="guide-card-thumb">${thumbSvg}</div>
+        <div class="guide-card-body">
+          <div class="guide-card-top">
+            <span class="service-tag">${escapeHtml(art.tag)}</span>
+            <span class="guide-date">🕒 ${art.readMin || 5} phút đọc</span>
+          </div>
+          <h3>${escapeHtml(art.title)}</h3>
+          <p>${escapeHtml(art.excerpt)}</p>
+          <div class="guide-readmore">Đọc chi tiết →</div>
         </div>
-        <h3>${escapeHtml(art.title)}</h3>
-        <p>${escapeHtml(art.excerpt)}</p>
-        <div class="guide-readmore">Đọc chi tiết →</div>
       `;
       card.addEventListener("click", () => openGuideArticle(art));
       guideGrid.appendChild(card);
+    });
+  }
+
+  function buildGuideCategories() {
+    if (!guideCatBar) return;
+    const counts = new Map();
+    allGuides.forEach((g) => counts.set(g.tag, (counts.get(g.tag) || 0) + 1));
+    const cats = [{ key: "ALL", label: `Tất cả (${allGuides.length})` }].concat(
+      Array.from(counts.entries()).map(([k, c]) => ({ key: k, label: `${k} (${c})` }))
+    );
+    guideCatBar.innerHTML = "";
+    cats.forEach((c) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `cat-chip${activeGuideCat === c.key ? " active" : ""}`;
+      btn.textContent = c.label;
+      btn.addEventListener("click", () => {
+        activeGuideCat = c.key;
+        guideCatBar.querySelectorAll(".cat-chip").forEach((el) => el.classList.remove("active"));
+        btn.classList.add("active");
+        renderGuideCards();
+      });
+      guideCatBar.appendChild(btn);
+    });
+  }
+
+  if (guideSearchInput) {
+    guideSearchInput.addEventListener("input", renderGuideCards);
+  }
+
+  if (typeof window.loadCamNangArticles === "function") {
+    window.loadCamNangArticles().then((list) => {
+      allGuides = list;
+      buildGuideCategories();
+      renderGuideCards();
+      const params = new URLSearchParams(window.location.search);
+      const gId = Number(params.get("guide"));
+      if (gId) {
+        const hit = allGuides.find((g) => g.id === gId);
+        if (hit) {
+          switchTab("guide");
+          openGuideArticle(hit);
+        }
+      }
     });
   }
 
@@ -847,12 +1004,106 @@
     guideBackBtn.addEventListener("click", () => {
       guideReaderView.hidden = true;
       guideListView.hidden = false;
+      updateReadProgress();
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
   }
 
-  if (guideTryToolBtn) {
-    guideTryToolBtn.addEventListener("click", () => switchTab("word"));
+  if (guideCopyLinkBtn) {
+    guideCopyLinkBtn.addEventListener("click", async () => {
+      if (!currentOpenGuide) return;
+      const url = `${window.location.origin}/cam-nang/${currentOpenGuide.slug}`;
+      try {
+        await navigator.clipboard.writeText(url);
+        const old = guideCopyLinkBtn.textContent;
+        guideCopyLinkBtn.textContent = "✅ Đã chép link SEO!";
+        setTimeout(() => { guideCopyLinkBtn.textContent = old; }, 1800);
+      } catch {
+        window.prompt("Sao chép link bài viết:", url);
+      }
+    });
+  }
+
+  if (guideTryToolBtn) guideTryToolBtn.addEventListener("click", () => switchTab("word"));
+  if (guideToServiceBtn) guideToServiceBtn.addEventListener("click", () => switchTab("service"));
+
+  // Step 3 conversion buttons
+  const step3GuideBtn = document.getElementById("step3-open-guide-btn");
+  const step3ServiceBtn = document.getElementById("step3-open-service-btn");
+  if (step3GuideBtn) {
+    step3GuideBtn.addEventListener("click", () => {
+      switchTab("guide");
+      if (allGuides.length) openGuideArticle(allGuides[0]);
+    });
+  }
+  if (step3ServiceBtn) {
+    step3ServiceBtn.addEventListener("click", () => switchTab("service"));
+  }
+
+  // Service tab helpers: quick-pick package & Samples->Pricing button & Order form
+  const ordPackage = document.getElementById("ord-package");
+  const ordBox = document.getElementById("service-order-box");
+  const samplesToPricingBtn = document.getElementById("samples-to-pricing-btn");
+  if (samplesToPricingBtn) {
+    samplesToPricingBtn.addEventListener("click", () => {
+      const pricingBtn = document.querySelector('.subtab-btn[data-subtab="pricing"]');
+      if (pricingBtn) pricingBtn.click();
+    });
+  }
+  document.querySelectorAll(".pick-pkg-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (ordPackage && btn.dataset.pkg) ordPackage.value = btn.dataset.pkg;
+      if (ordBox) ordBox.scrollIntoView({ behavior: "smooth", block: "center" });
+      const cInput = document.getElementById("ord-contact");
+      if (cInput) setTimeout(() => cInput.focus(), 350);
+    });
+  });
+
+  const orderForm = document.getElementById("service-order-form");
+  const ordSubmit = document.getElementById("ord-submit");
+  const ordStatus = document.getElementById("ord-status");
+  if (orderForm) {
+    orderForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const contact = (document.getElementById("ord-contact")?.value || "").trim();
+      if (!contact) {
+        setStatus(ordStatus, "Vui lòng nhập số Zalo hoặc SĐT.", "error");
+        return;
+      }
+      const payload = {
+        package: ordPackage ? ordPackage.value : "Tư vấn chung",
+        contact,
+        school: (document.getElementById("ord-school")?.value || "").trim(),
+        deadline: (document.getElementById("ord-deadline")?.value || "").trim(),
+        topic: (document.getElementById("ord-topic")?.value || "").trim(),
+      };
+      ordSubmit.disabled = true;
+      setStatus(ordStatus, "Đang gửi yêu cầu tư vấn...");
+      try {
+        const res = await fetch("/order", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Không thể gửi yêu cầu.");
+        if (navigator.clipboard && data.summary) {
+          navigator.clipboard.writeText(`Chào TânSinhViên, mình cần tư vấn: ${data.summary}`).catch(() => {});
+        }
+        setStatus(ordStatus, "✅ Đã gửi yêu cầu! Mình sẽ liên hệ Zalo sớm nhất (đã chép sẵn tin nhắn nếu bạn muốn bấm Nhắn thẳng Zalo).", "ok");
+        orderForm.reset();
+      } catch (err) {
+        setStatus(ordStatus, err.message || "Có lỗi xảy ra.", "error");
+      } finally {
+        ordSubmit.disabled = false;
+      }
+    });
+  }
+
+  // Honor initial URL ?tab=guide / ?tab=service / ?tab=social
+  const initTab = new URLSearchParams(window.location.search).get("tab");
+  if (initTab && tabPanels[initTab]) {
+    switchTab(initTab);
   }
 
   // Feedback star rating & form submission

@@ -1,170 +1,208 @@
-window.CAM_NANG_ARTICLES = [
-  {
-    id: 10,
-    tag: "Chống lộ AI",
-    date: "16/12/2026 · 15:42",
-    title: "Bài số 10: 12 Dấu Vết 'Lộ AI' Giảng Viên Nhìn Phát Biết Ngay & Cách Xóa Sạch",
-    excerpt: "Dấu gạch ngang dài (—), ngoặc kép thẳng, bôi đậm từ khóa giữa đoạn hay kiểu mở bài 'Trong bối cảnh...' là những lỗi khiến bài bị đánh rớt ngay lập tức.",
-    content: `
-      <p>Rất nhiều sinh viên dù đã viết lại ý nhưng vẫn bị giảng viên nghi ngờ dùng AI vì còn sót các <strong>dấu vết định dạng và nhịp hành văn đặc trưng</strong>. Dưới đây là 6 lỗi nặng nhất cần quét sạch trước khi nộp:</p>
-      <ul>
-        <li><strong>Ký tự đặc trưng máy sinh:</strong> Dấu gạch ngang dài <code>—</code> (em-dash), dấu ngoặc kép thẳng <code>"..."</code> thay vì ngoặc cong, và gạch đầu dòng tròn <code>•</code> dày đặc thay cho đoạn văn phân tích.</li>
-        <li><strong>Bôi đậm từ khóa giữa đoạn:</strong> Kiểu trình bày <em>"Thứ nhất, <strong>tối ưu hóa quy trình</strong> giúp..."</em> lặp lại ở mọi gạch đầu dòng.</li>
-        <li><strong>Câu mở đầu &amp; chuyển đoạn rập khuôn:</strong> Lặp đi lặp lại <em>"Trong bối cảnh toàn cầu hóa..."</em>, <em>"Xét trên phương diện..."</em>, hoặc chèn đoạn dẫn chung chung vô nghĩa ngay dưới tên Chương.</li>
-        <li><strong>Nhịp chốt khẩu hiệu AI:</strong> Đoạn văn nào cũng kết thúc bằng 1 câu ngắn mang tính hô hào tổng kết. Hãy trộn câu ngắn (10–16 từ) xen câu phân tích sâu (24–38 từ) một cách tự nhiên.</li>
-        <li><strong>Xưng hô sai chuẩn học thuật:</strong> Thân bài tiểu luận ưu tiên thể khách quan/bị động, không xưng <em>"em"</em> (chỉ dùng trong Lời cảm ơn) và không lặp <em>"nhóm tác giả cho rằng"</em>.</li>
-      </ul>
-      <p><strong>Kinh nghiệm thực chiến:</strong> Sau khi viết xong, bấm <code>Ctrl + H</code> quét hết ký tự <code>—</code>, bỏ bôi đậm thừa giữa đoạn, đọc to lại 1 lượt câu đầu và câu cuối mỗi đoạn để xóa sạch cảm giác "văn máy".</p>
-    `
-  },
-  {
-    id: 9,
-    tag: "Kỹ thuật Word",
-    date: "16/12/2026 · 09:18",
-    title: "Bài số 9: Mục Lục Tự Động Bị Lỗi Số Trang 1, 1, 1 & Navigation Pane Bị Rác — Sửa Trong 60 Giây",
-    excerpt: "Tại sao đã tạo mục lục tự động nhưng mở lên toàn hiện trang 1 hoặc dính cả dòng Tiểu kết, Tên bảng vào mục lục? Đây là quy trình xử lý dứt điểm.",
-    content: `
-      <p>Khi kiểm tra tiểu luận trước khi in, 90% lỗi hình thức nghiêm trọng nằm ở <strong>Mục lục tự động (TOC)</strong>. Để xử lý triệt để trong 1 phút, hãy làm đúng 3 bước:</p>
-      <ol>
-        <li><strong>Soi nhanh bằng Navigation Pane:</strong> Vào thẻ <code>View → tick Navigation Pane</code> (hoặc <code>Ctrl + F → Headings</code>). Nếu thấy dòng thừa như <em>Tiểu kết Chương</em>, <em>Tên bảng</em>, <em>Mục lục</em> hay dòng trang bìa lọt vào cây mục lục, hãy bôi đen và chuyển chúng về Style <strong>Normal</strong>.</li>
-        <li><strong>Khóa đúng 3 cấp Heading:</strong> Chỉ gán <code>Heading 1</code> cho <em>Mở đầu, Chương 1–3, Kết luận, Tài liệu tham khảo</em>; <code>Heading 2</code> cho <em>1.1., 2.1., 3.1.</em>; <code>Heading 3</code> cho <em>1.1.1., 2.1.1.</em>. Không gán Heading cho tiêu đề <em>MỤC LỤC</em> hay <em>DANH MỤC BẢNG/HÌNH</em>.</li>
-        <li><strong>Cập nhật toàn bộ bảng:</strong> Bấm vào khung Mục lục → chọn <strong>Cập nhật Bảng... (Update Table)</strong> → tick <strong>Cập nhật toàn bộ bảng (Update entire table)</strong> để Word tính lại chính xác từng số trang sau khi đã dàn trang xong.</li>
-      </ol>
-      <p>Bạn có thể dùng ngay tab <strong>Word Tự Động</strong> trên TânSinhViên để tự động dọn Heading rác và bọc khung Mục lục chuẩn Word trong 10 giây.</p>
-    `
-  },
-  {
-    id: 8,
-    tag: "Anti-Turnitin",
-    date: "15/12/2026 · 20:35",
-    title: "Bài số 8: 5 Quy Tắc Giảm Đạo Văn Turnitin Dưới 15% Mà Không Làm Mất Ý Học Thuật",
-    excerpt: "Rất nhiều bài tự viết vẫn dính 25–35% Turnitin chỉ vì chép nguyên tên văn bản luật, chuỗi tên Bộ ngành và câu dẫn số liệu báo chí.",
-    content: `
-      <p>Turnitin quét theo chuỗi từ liên tiếp (N-gram), nên dù bạn không sao chép bài người khác vẫn rất dễ bị đỏ rực ở các đoạn trích luật và thông cáo báo chí. Áp dụng ngay 5 quy tắc sau để giữ tỷ lệ tương đồng <strong>dưới 15%</strong>:</p>
-      <ul>
-        <li><strong>Không chép trích yếu dài của văn bản luật trong thân bài:</strong> Chỉ ghi số hiệu + năm ban hành/sửa đổi (VD: <em>Luật Doanh nghiệp năm 2020</em>) rồi diễn giải nội dung cốt lõi; tên đầy đủ chỉ ghi 1 lần duy nhất ở mục <em>Tài liệu tham khảo</em>.</li>
-        <li><strong>Dùng ngay ký hiệu viết tắt:</strong> Sau lần đầu khai báo (VD: <em>Trí tuệ nhân tạo (AI)</em>), toàn bài dùng ký hiệu viết tắt thay vì lặp lại cụm dài.</li>
-        <li><strong>Đảo cấu trúc câu khi dẫn số liệu:</strong> Không chép nguyên câu báo chí theo thứ tự <em>Thời gian → Chủ thể → Con số</em>; hãy đảo sang nhận định trước rồi mới lồng số liệu chứng minh.</li>
-        <li><strong>Tách vai trò từng cơ quan:</strong> Tránh nối liền 1 chuỗi 3–4 tên Bộ, Ban, Ngành giống văn bản hành chính.</li>
-        <li><strong>Deep Paraphrase khái niệm:</strong> Đọc hiểu bản chất định nghĩa rồi viết lại bằng cấu trúc câu mới, giữ nguyên thuật ngữ cốt lõi và vẫn ghi trích dẫn nguồn <code>(Tác giả, Năm)</code> đầy đủ.</li>
-      </ul>
-    `
-  },
-  {
-    id: 7,
-    tag: "Kỹ thuật Word",
-    date: "15/12/2026 · 11:07",
-    title: "Bài số 7: Cách Tách Số Trang Bìa – Mục Lục – Nội Dung Bằng Section Break Không Bị Trang Trắng",
-    excerpt: "Đánh số trang từ Phần Mở đầu (ẩn số ở Bìa và Mục lục) là yêu cầu bắt buộc ở hầu hết trường đại học, nhưng rất hay bị dính trang trắng thừa.",
-    content: `
-      <p>Một lỗi kinh điển của sinh viên là dùng <code>Ctrl + Enter</code> (Page Break) rồi đánh số trang khiến trang bìa cũng hiện số 1. Quy trình tách phần đúng chuẩn như sau:</p>
-      <ol>
-        <li><strong>Tạo Section Break:</strong> Đặt con trỏ chuột ngay đầu chữ <strong>PHẦN MỞ ĐẦU</strong> (hoặc <strong>CHƯƠNG 1</strong>) → vào thẻ <code>Layout → Breaks → Next Page</code>.</li>
-        <li><strong>Ngắt liên kết Footer:</strong> Nhấp đúp vào chân trang (Footer) của Phần Mở đầu → trên thẻ <em>Header &amp; Footer</em>, <strong>tắt nút Link to Previous</strong>.</li>
-        <li><strong>Đặt bắt đầu từ trang 1:</strong> Vào <code>Page Number → Format Page Numbers → Start at: 1</code> rồi chèn số trang căn giữa dưới chân trang.</li>
-        <li><strong>Xóa số trang phần đầu:</strong> Quay lên Footer của Trang Bìa/Mục lục và xóa số trang đi — nhờ đã tắt <em>Link to Previous</em> nên phần nội dung chính vẫn giữ nguyên số 1, 2, 3...</li>
-      </ol>
-      <p><strong>Lưu ý tránh trang trắng:</strong> Nếu đoạn ngay sau <em>Next Page Section Break</em> đang bật sẵn thuộc tính <code>Page break before</code>, Word sẽ tự đẩy thêm 1 trang trắng trống rỗng. Hãy tắt <em>Page break before</em> ở dòng đầu tiên sau ngắt phần.</p>
-    `
-  },
-  {
-    id: 6,
-    tag: "Trình bày học thuật",
-    date: "14/12/2026 · 17:24",
-    title: "Bài số 6: Quy Tắc 'Không 4 Trang Toàn Chữ' — Chuẩn Bảng Biểu & Hình Ảnh Khiến Giảng Viên Chấm Cao",
-    excerpt: "Một bài tiểu luận 40 trang toàn chữ đặc kín rất dễ bị chấm điểm trung bình. Đây là mật độ bảng/hình và quy tắc đặt tên chuẩn giảng viên.",
-    content: `
-      <p>Khi chấm hàng chục bài mỗi ngày, giảng viên đánh giá rất cao những bài biết <strong>trực quan hóa số liệu</strong> bằng bảng tổng hợp, biểu đồ và sơ đồ quy trình. Hãy tuân thủ 5 quy tắc vàng:</p>
-      <ul>
-        <li><strong>Quy tắc vị trí tên:</strong> <code>Bảng X.Y. Tên bảng</code> luôn đặt <strong>PHÍA TRÊN</strong> bảng (in đậm, căn giữa); <code>Hình/Biểu đồ/Sơ đồ X.Y. Tên hình</code> luôn đặt <strong>PHÍA DƯỚI</strong> hình (in nghiêng, căn giữa).</li>
-        <li><strong>Luôn có câu dẫn chiếu trước bảng/hình:</strong> Không thả bảng/hình đột ngột giữa bài; đoạn ngay phía trước phải có câu dẫn kiểu <em>"Kết quả tổng hợp được trình bày tại Bảng 2.1."</em></li>
-        <li><strong>Kèm dòng Nguồn rõ ràng:</strong> Dưới mỗi bảng/hình bắt buộc có dòng <em>Nguồn: ...</em> in nghiêng, cỡ chữ nhỏ hơn thân bài 1pt.</li>
-        <li><strong>Bảng nền trắng, viền đen nét liền:</strong> Không tô màu nền xám/xanh lòe loẹt ở hàng tiêu đề bảng để khi in đen trắng chữ vẫn sắc nét; tách riêng cột Giá trị và Tỷ lệ %, không ghi dấu <code>+</code> trước số dương.</li>
-        <li><strong>Mật độ hợp lý:</strong> Không để quá 3–4 trang liên tiếp chỉ có chữ thuần; một bài tiểu luận 3 chương nên có tối thiểu <strong>5–7 bảng/biểu đồ/sơ đồ</strong> phân bố đều.</li>
-      </ul>
-    `
-  },
-  {
-    id: 5,
-    tag: "Trích dẫn & TLTK",
-    date: "14/12/2026 · 08:51",
-    title: "Bài số 5: Cách Làm Tài Liệu Tham Khảo Chuẩn [STT] & Tránh 'Gót Chân Asin' Khi Bảo Vệ",
-    excerpt: "Dán mỗi link trang chủ cụt ngủn, trích luật đã hết hiệu lực hay danh mục TLTK không khớp trích dẫn trong bài là lỗi mất điểm oan phổ biến nhất.",
-    content: `
-      <p>Nhiều giảng viên kiểm tra mục <strong>Tài liệu tham khảo (TLTK)</strong> đầu tiên để đánh giá độ nghiêm túc của bài luận. Đừng để mất điểm ở 4 chỗ sau:</p>
-      <ul>
-        <li><strong>Khớp 100% thân bài ↔ TLTK:</strong> Mọi nguồn trích dẫn trong bài đều phải có mặt trong danh mục cuối bài và ngược lại; nếu trùng tác giả và năm thì tách rõ <code>(2025a)</code>, <code>(2025b)</code>.</li>
-        <li><strong>Định dạng chuẩn [STT] dễ nhìn:</strong> <code>[1] Tác giả/Tổ chức (Năm). Tiêu đề bài viết/tài liệu. Nơi xuất bản/Tên miền. Truy cập từ: https://...</code> (căn trái, lề treo Hanging Indent thẳng hàng sau <code>[1]</code>, link xanh bấm được).</li>
-        <li><strong>Trích nguyên văn bắt buộc có số trang:</strong> Khi đặt câu trong ngoặc kép <code>“...”</code>, phải ghi rõ <code>(Tác giả, Năm, tr. XX)</code>; nếu không có số trang bản gốc thì hãy diễn giải gián tiếp.</li>
-        <li><strong>Kiểm tra hiệu lực văn bản pháp luật:</strong> Luôn kiểm tra Luật/Nghị định/Thông tư mới nhất đang có hiệu lực tại thời điểm nộp bài; không chỉ dẫn website PR một chiều của doanh nghiệp mà cần kết hợp báo chí chính thống và nguồn <code>.gov.vn</code>.</li>
-      </ul>
-    `
-  },
-  {
-    id: 4,
-    tag: "Phân tích chiến lược",
-    date: "13/12/2026 · 19:12",
-    title: "Bài số 4: 3 Cái Bẫy Chết Người Khi Làm Ma Trận IFE, EFE, SPACE & SWOT Cho Doanh Nghiệp",
-    excerpt: "Nhầm yếu tố vĩ mô vào ma trận nội bộ IFE hoặc viết giải pháp SWOT chung chung không bám thực trạng là lý do bài Quản trị Chiến lược bị trừ nặng.",
-    content: `
-      <p>Với sinh viên khối ngành Kinh tế – Quản trị, các bài phân tích doanh nghiệp (PESTEL, 5 áp lực Porter, EFE, IFE, SPACE, SWOT) cực kỳ hay mắc 3 lỗi tư duy sau:</p>
-      <ol>
-        <li><strong>Lẫn lộn yếu tố bên ngoài vào Ma trận nội bộ (IFE):</strong> Thành tích xuất khẩu chung của cả ngành hay quy mô thị trường quốc gia là yếu tố môi trường bên ngoài (thuộc EFE), tuyệt đối không đưa vào Điểm mạnh nội bộ (IFE) của doanh nghiệp.</li>
-        <li><strong>Chấm điểm tài chính (FS) không có căn cứ minh bạch:</strong> Với doanh nghiệp chưa niêm yết trên sàn chứng khoán, khi chấm điểm sức mạnh tài chính trong Ma trận SPACE cần dựa trên dữ liệu thị trường độc lập và có 1 đoạn ngắn thuyết minh rõ cơ sở ước lượng thận trọng.</li>
-        <li><strong>Giải pháp SWOT rời rạc, khẩu hiệu:</strong> Mỗi giải pháp (SO, WO, ST, WT) phải gọi tên rõ cặp mã yếu tố ghép nối (VD: <code>S1+O2</code>), bám 1-1 vào đúng hạn chế thực trạng đã phân tích ở Chương 2 và kèm lộ trình triển khai + KPI đo lường cụ thể.</li>
-      </ol>
-    `
-  },
-  {
-    id: 3,
-    tag: "Cấu trúc bài luận",
-    date: "13/12/2026 · 10:29",
-    title: "Bài số 3: Công Thức Viết Phần Mở Đầu, Tiểu Kết Chương & Kết Luận Gọn Dưới 1 Trang A4",
-    excerpt: "Viết Mở đầu lan man 3 trang, cảm ơn/xin lỗi trong Tiểu kết chương hay chỉ tóm mỗi Chương 3 ở phần Kết luận là những lỗi rất hay gặp.",
-    content: `
-      <p>Phần đầu và phần cuối quyết định ấn tượng tổng thể của người chấm. Hãy khóa chặt 3 khung chuẩn sau:</p>
-      <ul>
-        <li><strong>Phần Mở đầu (gọn, sắc):</strong> Trình bày đủ 6–7 mục theo trục logic: <em>Lý do chọn đề tài (≤ 1 trang A4) → Mục tiêu nghiên cứu (tổng quát &amp; cụ thể) → Đối tượng &amp; Phạm vi (Nội dung – Không gian – Thời gian) → Phương pháp nghiên cứu → Kết cấu tiểu luận</em>.</li>
-        <li><strong>Tiểu kết cuối mỗi chương:</strong> Chỉ chốt lại ngắn gọn 4–6 dòng những kết quả trọng tâm chương vừa giải quyết và mở đường sang chương kế tiếp. <strong>Tuyệt đối không cảm ơn và không xin lỗi</strong> trong Tiểu kết chương.</li>
-        <li><strong>Phần Kết luận (≤ 1 trang A4):</strong> Phải bao quát đủ mạch cả 3 chương (<em>Cơ sở lý luận → Thực trạng &amp; Nguyên nhân → Hệ thống giải pháp</em>), khớp 100% với mục tiêu đặt ra ở Phần Mở đầu và không sao chép lại nguyên văn mục Kiến nghị.</li>
-      </ul>
-    `
-  },
-  {
-    id: 2,
-    tag: "Cấu trúc bài luận",
-    date: "12/12/2026 · 16:40",
-    title: "Bài số 2: Bố Cục 3 Chương Chuẩn Tiểu Luận & Báo Cáo Thực Tập (Kèm Tỷ Lệ Số Trang Vàng)",
-    excerpt: "Đừng để Chương 1 lý thuyết dài gấp đôi Chương 2 thực trạng! Đây là tỷ lệ phân bổ dung lượng chuẩn giúp bài cân đối và sâu sắc.",
-    content: `
-      <p>Một bài tiểu luận 40–50 trang đạt điểm A luôn có tỷ lệ dung lượng cân đối giữa 3 chương thay vì "đầu voi đuôi chuột":</p>
-      <ul>
-        <li><strong>Chương 1 – Cơ sở lý luận (~20–25% số trang):</strong> Trình bày khái niệm, đặc điểm, khung phân tích và tiêu chí đánh giá sẽ dùng trực tiếp để soi sang Chương 2. Tuyệt đối không đưa thuật ngữ mới chưa giải thích ở thân bài vào bảng tổng hợp.</li>
-        <li><strong>Chương 2 – Thực trạng &amp; Phân tích (~45–50% số trang):</strong> Trọng tâm ăn điểm của toàn bài. Cần có bảng số liệu so sánh 2–3 năm, biểu đồ minh họa và phần <em>Đánh giá chung</em> tách rõ 3 ý: <strong>Ưu điểm (kèm dẫn chứng) – Hạn chế – Nguyên nhân (chủ quan &amp; khách quan)</strong>.</li>
-        <li><strong>Chương 3 – Giải pháp &amp; Kiến nghị (~25–30% số trang):</strong> Phủ đủ cả chiều trực tiếp (vận hành thực tế) lẫn trực tuyến (số hóa/công nghệ), mỗi giải pháp bám sát 1-1 với một hạn chế ở Chương 2, có bảng lộ trình triển khai và phân rõ Kiến nghị theo từng đối tượng.</li>
-      </ul>
-    `
-  },
-  {
-    id: 1,
-    tag: "Format chuẩn A4",
-    date: "12/12/2026 · 08:15",
-    title: "Bài số 1: Checklist 10 Thông Số Format Word Chuẩn Đại Học Việt Nam Trước Khi In & Nộp Bài",
-    excerpt: "Tổng hợp đầy đủ thông số khổ giấy, căn lề đóng gáy, cỡ chữ, giãn dòng, thụt đầu dòng và lỗi dính chữ khi copy bài nhóm.",
-    content: `
-      <p>Trước khi xuất PDF hoặc mang đi in nộp giảng viên, hãy rà soát đủ 10 thông số chuẩn học thuật Việt Nam sau:</p>
-      <ol>
-        <li><strong>Khổ giấy:</strong> A4 (<code>21,0 × 29,7 cm</code>), hướng dọc (Portrait).</li>
-        <li><strong>Căn lề chuẩn đóng gáy:</strong> Trái <code>3,5 cm</code> (hoặc <code>3,0 cm</code>), Phải <code>2,0 cm</code>, Trên <code>2,5 cm</code>, Dưới <code>2,5 cm</code>.</li>
-        <li><strong>Phông chữ &amp; cỡ chữ:</strong> Đồng bộ 100% <code>Times New Roman</code>, cỡ chữ thân bài <code>13 pt</code>, màu đen.</li>
-        <li><strong>Giãn dòng &amp; khoảng cách đoạn:</strong> Giãn dòng <code>1,3 – 1,5 lines</code>; khoảng cách sau đoạn (Space After) <code>6 pt</code>.</li>
-        <li><strong>Căn lề đoạn văn:</strong> Căn đều hai bên (<code>Justify</code>), thụt đầu dòng <code>1,27 cm</code> (không thụt với tiêu đề, danh sách gạch đầu dòng và chú thích hình/bảng).</li>
-        <li><strong>Tiêu đề Chương (H1):</strong> Cỡ <code>14 pt</code>, in đậm, chữ HOA, căn giữa, luôn bắt đầu ở đầu trang mới.</li>
-        <li><strong>Khung viền bìa:</strong> Khung viền đôi chỉ áp dụng riêng cho trang bìa (Section 0), không để viền lan sang Mục lục và nội dung.</li>
-        <li><strong>Dọn Enter thừa:</strong> Xóa toàn bộ các dòng trống nhấn Enter liên tiếp gây trang trắng thừa.</li>
-        <li><strong>Tránh lỗi dính chữ khi ghép bài nhóm:</strong> Khi dùng <code>Shift + Enter</code> xuống dòng trong tên chương, luôn đặt 1 dấu cách trước khi ngắt dòng để khi copy không bị dính chữ.</li>
-        <li><strong>Kiểm tra lại bản PDF:</strong> Luôn xuất sang PDF để xem toàn bộ ngắt trang, bảng bị cắt dòng và số trang trước khi nộp chính thức.</li>
-      </ol>
-    `
+/**
+ * Visual SVG infographic library & async loader for 50 Cẩm Nang Viết Luận guides.
+ * Data source: /static/guides_data.json (shared with FastAPI SSR SEO routes).
+ */
+(() => {
+  const PALETTES = {
+    ai_scan: { bg1: "#0f172a", bg2: "#1e3a8a", accent: "#38bdf8", soft: "#e0f2fe", label: "QUÉT DẤU VẾT AI" },
+    turnitin_meter: { bg1: "#450a0a", bg2: "#991b1b", accent: "#f87171", soft: "#fee2e2", label: "ANTI-TURNITIN <15%" },
+    word_toc: { bg1: "#0c4a6e", bg2: "#0369a1", accent: "#38bdf8", soft: "#e0f2fe", label: "KỸ THUẬT WORD" },
+    section_break: { bg1: "#1e1b4b", bg2: "#4338ca", accent: "#a5b4fc", soft: "#e0e7ff", label: "SECTION BREAK A4" },
+    a4_margin: { bg1: "#064e3b", bg2: "#047857", accent: "#34d399", soft: "#d1fae5", label: "CHUẨN LỀ A4 ĐH" },
+    structure_bar: { bg1: "#172554", bg2: "#1d4ed8", accent: "#60a5fa", soft: "#dbeafe", label: "BỐ CỤC ĐIỂM A+" },
+    chart_guide: { bg1: "#134e4a", bg2: "#0f766e", accent: "#2dd4bf", soft: "#ccfbf1", label: "BẢNG & BIỂU ĐỒ" },
+    matrix_swot: { bg1: "#3b0764", bg2: "#6d28d9", accent: "#c084fc", soft: "#f3e8ff", label: "MA TRẬN CHIẾN LƯỢC" },
+    citation_anatomy: { bg1: "#431407", bg2: "#c2410c", accent: "#fb923c", soft: "#ffedd5", label: "TRÍCH DẪN APA 7" },
+    compare_box: { bg1: "#1e293b", bg2: "#334155", accent: "#fbbf24", soft: "#fef3c7", label: "SO SÁNH SAI vs ĐÚNG" },
+    workflow: { bg1: "#0f172a", bg2: "#0f766e", accent: "#2dd4bf", soft: "#ccfbf1", label: "QUY TRÌNH THỰC CHIẾN" },
+    checklist: { bg1: "#064e3b", bg2: "#15803d", accent: "#4ade80", soft: "#dcfce7", label: "CHECKLIST ĐIỂM CAO" },
+    warning: { bg1: "#450a0a", bg2: "#b91c1c", accent: "#fbbf24", soft: "#fef2f2", label: "CẢNH BÁO MẤT ĐIỂM" },
+    rubric: { bg1: "#1e1b4b", bg2: "#1d4ed8", accent: "#facc15", soft: "#fef9c3", label: "RUBRIC CHẤM ĐIỂM" },
+  };
+
+  function renderIllustration(type) {
+    switch (type) {
+      case "ai_scan":
+        return `
+          <rect x="24" y="22" width="160" height="96" rx="10" fill="rgba(255,255,255,0.10)" stroke="rgba(255,255,255,0.22)"/>
+          <rect x="38" y="38" width="90" height="8" rx="4" fill="#38bdf8"/>
+          <rect x="38" y="54" width="128" height="6" rx="3" fill="rgba(255,255,255,0.45)"/>
+          <rect x="38" y="68" width="112" height="6" rx="3" fill="#f87171"/>
+          <rect x="38" y="82" width="120" height="6" rx="3" fill="rgba(255,255,255,0.35)"/>
+          <rect x="38" y="96" width="76" height="6" rx="3" fill="#34d399"/>
+          <circle cx="255" cy="70" r="38" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="9"/>
+          <circle cx="255" cy="70" r="38" fill="none" stroke="#34d399" stroke-width="9" stroke-dasharray="205 240" stroke-linecap="round" transform="rotate(-90 255 70)"/>
+          <text x="255" y="67" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="700">&lt;10%</text>
+          <text x="255" y="84" text-anchor="middle" fill="#bae6fd" font-size="9" font-weight="600">AI SCORE</text>`;
+      case "turnitin_meter":
+        return `
+          <path d="M 55 102 A 62 62 0 0 1 179 102" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="14" stroke-linecap="round"/>
+          <path d="M 55 102 A 62 62 0 0 1 117 40" fill="none" stroke="#4ade80" stroke-width="14" stroke-linecap="round"/>
+          <text x="117" y="96" text-anchor="middle" fill="#ffffff" font-size="22" font-weight="700">12%</text>
+          <text x="117" y="112" text-anchor="middle" fill="#fecaca" font-size="9">SIMILARITY AN TOÀN</text>
+          <rect x="208" y="34" width="106" height="24" rx="6" fill="rgba(239,68,68,0.35)" stroke="#fca5a5"/>
+          <text x="261" y="50" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="600">✕ Chép luật: 38%</text>
+          <rect x="208" y="72" width="106" height="24" rx="6" fill="rgba(34,197,94,0.32)" stroke="#86efac"/>
+          <text x="261" y="88" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="600">✓ Paraphrase: 12%</text>`;
+      case "word_toc":
+        return `
+          <rect x="34" y="20" width="272" height="100" rx="10" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.25)"/>
+          <text x="52" y="42" fill="#7dd3fc" font-size="11" font-weight="700">MỤC LỤC TỰ ĐỘNG (TOC)</text>
+          <text x="52" y="62" fill="#ffffff" font-size="10" font-weight="700">CHƯƠNG 1: CƠ SỞ LÝ LUẬN .............. 1</text>
+          <text x="66" y="79" fill="#e0f2fe" font-size="9.5">1.1. Khái niệm &amp; phân loại ................... 2</text>
+          <text x="52" y="96" fill="#ffffff" font-size="10" font-weight="700">CHƯƠNG 2: THỰC TRẠNG ................ 10</text>
+          <text x="66" y="111" fill="#e0f2fe" font-size="9.5">2.1. Phân tích số liệu 2023–2025 ......... 12</text>`;
+      case "section_break":
+        return `
+          <rect x="28" y="26" width="80" height="88" rx="6" fill="rgba(255,255,255,0.12)" stroke="#a5b4fc"/>
+          <text x="68" y="54" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="700">BÌA</text>
+          <text x="68" y="74" text-anchor="middle" fill="#c7d2fe" font-size="9">Ẩn số trang</text>
+          <text x="68" y="102" text-anchor="middle" fill="#94a3b8" font-size="9">(trống)</text>
+          <rect x="130" y="26" width="80" height="88" rx="6" fill="rgba(255,255,255,0.14)" stroke="#818cf8"/>
+          <text x="170" y="54" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="700">MỤC LỤC</text>
+          <text x="170" y="74" text-anchor="middle" fill="#c7d2fe" font-size="9">Số La Mã</text>
+          <text x="170" y="102" text-anchor="middle" fill="#fde047" font-size="11" font-weight="700">i, ii, iii</text>
+          <rect x="232" y="26" width="80" height="88" rx="6" fill="rgba(52,211,153,0.22)" stroke="#34d399"/>
+          <text x="272" y="54" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="700">NỘI DUNG</text>
+          <text x="272" y="74" text-anchor="middle" fill="#d1fae5" font-size="9">Số Ả Rập</text>
+          <text x="272" y="102" text-anchor="middle" fill="#4ade80" font-size="11" font-weight="700">1, 2, 3...</text>`;
+      case "a4_margin":
+        return `
+          <rect x="92" y="18" width="86" height="104" rx="4" fill="#ffffff" opacity="0.95"/>
+          <rect x="112" y="30" width="54" height="80" fill="none" stroke="#059669" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <text x="139" y="66" text-anchor="middle" fill="#065f46" font-size="10" font-weight="700">A4</text>
+          <text x="139" y="80" text-anchor="middle" fill="#047857" font-size="8.5">TNR 13pt</text>
+          <text x="48" y="72" text-anchor="middle" fill="#a7f3d0" font-size="10" font-weight="700">Trái 3.5cm</text>
+          <text x="228" y="48" fill="#d1fae5" font-size="10" font-weight="600">• Phải: 2.0 cm</text>
+          <text x="228" y="68" fill="#d1fae5" font-size="10" font-weight="600">• Trên/Dưới: 2.5 cm</text>
+          <text x="228" y="88" fill="#d1fae5" font-size="10" font-weight="600">• Giãn dòng: 1.5</text>
+          <text x="228" y="108" fill="#6ee7b7" font-size="10" font-weight="700">• Thụt dòng: 1.27 cm</text>`;
+      case "structure_bar":
+        return `
+          <text x="34" y="42" fill="#bfdbfe" font-size="10.5" font-weight="700">TỶ LỆ DUNG LƯỢNG CHUẨN TIỂU LUẬN</text>
+          <rect x="34" y="54" width="68" height="32" rx="6" fill="#60a5fa"/>
+          <text x="68" y="74" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="700">Ch.1 · 25%</text>
+          <rect x="106" y="54" width="128" height="32" rx="6" fill="#34d399"/>
+          <text x="170" y="74" text-anchor="middle" fill="#064e3b" font-size="10.5" font-weight="700">Ch.2 Thực trạng · 45%</text>
+          <rect x="238" y="54" width="76" height="32" rx="6" fill="#fbbf24"/>
+          <text x="276" y="74" text-anchor="middle" fill="#451a03" font-size="10.5" font-weight="700">Ch.3 · 30%</text>
+          <text x="174" y="108" text-anchor="middle" fill="#dbeafe" font-size="9.5">Lý luận gọn → Thực trạng sâu → Giải pháp khớp 1-1</text>`;
+      case "chart_guide":
+        return `
+          <line x1="42" y1="106" x2="200" y2="106" stroke="rgba(255,255,255,0.4)" stroke-width="1.5"/>
+          <rect x="56" y="72" width="26" height="34" rx="4" fill="#5eead4"/>
+          <rect x="96" y="52" width="26" height="54" rx="4" fill="#2dd4bf"/>
+          <rect x="136" y="34" width="26" height="72" rx="4" fill="#14b8a6"/>
+          <polyline points="69,66 109,46 149,28" fill="none" stroke="#fde047" stroke-width="2.5"/>
+          <circle cx="69" cy="66" r="4" fill="#fde047"/><circle cx="109" cy="46" r="4" fill="#fde047"/><circle cx="149" cy="28" r="4" fill="#fde047"/>
+          <text x="218" y="48" fill="#ffffff" font-size="10.5" font-weight="700">QUY TẮC VÀNG</text>
+          <text x="218" y="68" fill="#ccfbf1" font-size="9.5">• Tên Bảng: PHÍA TRÊN</text>
+          <text x="218" y="86" fill="#ccfbf1" font-size="9.5">• Tên Hình: PHÍA DƯỚI</text>
+          <text x="218" y="104" fill="#fde047" font-size="9.5">• Bắt buộc có dòng Nguồn</text>`;
+      case "matrix_swot":
+        return `
+          <rect x="54" y="20" width="112" height="46" rx="6" fill="rgba(52,211,153,0.28)" stroke="#6ee7b7"/>
+          <text x="110" y="47" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">S · Điểm mạnh (IFE)</text>
+          <rect x="174" y="20" width="112" height="46" rx="6" fill="rgba(248,113,113,0.28)" stroke="#fca5a5"/>
+          <text x="230" y="47" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">W · Điểm yếu (IFE)</text>
+          <rect x="54" y="74" width="112" height="46" rx="6" fill="rgba(56,189,248,0.28)" stroke="#7dd3fc"/>
+          <text x="110" y="101" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">O · Cơ hội (EFE)</text>
+          <rect x="174" y="74" width="112" height="46" rx="6" fill="rgba(251,191,36,0.28)" stroke="#fde047"/>
+          <text x="230" y="101" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">T · Thách thức (EFE)</text>`;
+      case "citation_anatomy":
+        return `
+          <rect x="26" y="34" width="66" height="34" rx="6" fill="#fb923c"/>
+          <text x="59" y="55" text-anchor="middle" fill="#431407" font-size="10" font-weight="700">Tác giả</text>
+          <rect x="98" y="34" width="54" height="34" rx="6" fill="#fdba74"/>
+          <text x="125" y="55" text-anchor="middle" fill="#431407" font-size="10" font-weight="700">(Năm)</text>
+          <rect x="158" y="34" width="84" height="34" rx="6" fill="#fde047"/>
+          <text x="200" y="55" text-anchor="middle" fill="#422006" font-size="10" font-weight="700">Tên tài liệu</text>
+          <rect x="248" y="34" width="68" height="34" rx="6" fill="#86efac"/>
+          <text x="282" y="55" text-anchor="middle" fill="#052e16" font-size="10" font-weight="700">NXB / URL</text>
+          <text x="170" y="96" text-anchor="middle" fill="#ffedd5" font-size="10">Khớp 100% trích dẫn trong bài ↔ Danh mục TLTK</text>`;
+      case "warning":
+        return `
+          <polygon points="104,26 154,110 54,110" fill="rgba(251,191,36,0.25)" stroke="#fbbf24" stroke-width="3"/>
+          <text x="104" y="94" text-anchor="middle" fill="#fbbf24" font-size="36" font-weight="800">!</text>
+          <text x="176" y="52" fill="#ffffff" font-size="12" font-weight="700">CẢNH BÁO LỖI NẶNG</text>
+          <text x="176" y="74" fill="#fecaca" font-size="10">Tránh mất điểm oan hoặc</text>
+          <text x="176" y="92" fill="#fecaca" font-size="10">bị đánh dấu vi phạm học thuật</text>`;
+      case "rubric":
+        return `
+          <text x="36" y="40" fill="#fef08a" font-size="10.5" font-weight="700">THANG ĐIỂM RUBRIC TIỂU LUẬN</text>
+          <text x="36" y="64" fill="#ffffff" font-size="9.5">Nội dung &amp; Số liệu</text>
+          <rect x="148" y="54" width="150" height="12" rx="6" fill="rgba(255,255,255,0.18)"/><rect x="148" y="54" width="132" height="12" rx="6" fill="#4ade80"/>
+          <text x="36" y="86" fill="#ffffff" font-size="9.5">Giải pháp &amp; Logic</text>
+          <rect x="148" y="76" width="150" height="12" rx="6" fill="rgba(255,255,255,0.18)"/><rect x="148" y="76" width="114" height="12" rx="6" fill="#60a5fa"/>
+          <text x="36" y="108" fill="#ffffff" font-size="9.5">Format &amp; Trích dẫn</text>
+          <rect x="148" y="98" width="150" height="12" rx="6" fill="rgba(255,255,255,0.18)"/><rect x="148" y="98" width="96" height="12" rx="6" fill="#facc15"/>`;
+      case "checklist":
+        return `
+          <rect x="40" y="24" width="260" height="92" rx="10" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.22)"/>
+          <text x="62" y="50" fill="#4ade80" font-size="11" font-weight="700">✓  Kiểm tra bố cục &amp; thông số chuẩn</text>
+          <text x="62" y="74" fill="#4ade80" font-size="11" font-weight="700">✓  Soát trích dẫn, bảng biểu, số trang</text>
+          <text x="62" y="98" fill="#86efac" font-size="11" font-weight="700">✓  Xuất PDF kiểm chứng trước khi nộp</text>`;
+      case "workflow":
+        return `
+          <rect x="26" y="46" width="62" height="44" rx="8" fill="rgba(255,255,255,0.16)" stroke="#5eead4"/>
+          <text x="57" y="72" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="700">1. Dàn ý</text>
+          <text x="98" y="72" text-anchor="middle" fill="#5eead4" font-size="14">→</text>
+          <rect x="108" y="46" width="62" height="44" rx="8" fill="rgba(255,255,255,0.16)" stroke="#5eead4"/>
+          <text x="139" y="72" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="700">2. Dữ liệu</text>
+          <text x="180" y="72" text-anchor="middle" fill="#5eead4" font-size="14">→</text>
+          <rect x="190" y="46" width="62" height="44" rx="8" fill="rgba(255,255,255,0.16)" stroke="#5eead4"/>
+          <text x="221" y="72" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="700">3. Viết bài</text>
+          <text x="262" y="72" text-anchor="middle" fill="#5eead4" font-size="14">→</text>
+          <rect x="272" y="46" width="46" height="44" rx="8" fill="#2dd4bf"/>
+          <text x="295" y="72" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="800">A+</text>`;
+      default: // compare_box
+        return `
+          <rect x="28" y="28" width="134" height="84" rx="8" fill="rgba(239,68,68,0.25)" stroke="#f87171"/>
+          <text x="95" y="54" text-anchor="middle" fill="#fca5a5" font-size="11" font-weight="700">✕ LỖI THƯỜNG GẶP</text>
+          <text x="95" y="76" text-anchor="middle" fill="#ffffff" font-size="9.5">Dễ bị trừ điểm oan</text>
+          <text x="95" y="94" text-anchor="middle" fill="#fecaca" font-size="9">hoặc đánh giá thấp</text>
+          <rect x="178" y="28" width="134" height="84" rx="8" fill="rgba(34,197,94,0.25)" stroke="#4ade80"/>
+          <text x="245" y="54" text-anchor="middle" fill="#86efac" font-size="11" font-weight="700">✓ CÁCH SỬA CHUẨN</text>
+          <text x="245" y="76" text-anchor="middle" fill="#ffffff" font-size="9.5">Sắc gọn, học thuật</text>
+          <text x="245" y="94" text-anchor="middle" fill="#dcfce7" font-size="9">giảng viên chấm cao</text>`;
+    }
   }
-];
+
+  window.getGuideSvg = function getGuideSvg(visualType, id) {
+    const p = PALETTES[visualType] || PALETTES.compare_box;
+    const gradId = `g_${visualType}_${id || 0}`;
+    return `
+      <svg viewBox="0 0 340 140" xmlns="http://www.w3.org/2000/svg" class="guide-svg-visual" role="img" aria-label="${p.label}">
+        <defs>
+          <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="${p.bg1}"/>
+            <stop offset="100%" stop-color="${p.bg2}"/>
+          </linearGradient>
+        </defs>
+        <rect width="340" height="140" rx="10" fill="url(#${gradId})"/>
+        ${renderIllustration(visualType)}
+        <rect x="12" y="10" width="92" height="18" rx="9" fill="rgba(0,0,0,0.38)"/>
+        <text x="58" y="22.5" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="700">CẨM NANG #${id || 1}</text>
+      </svg>`;
+  };
+
+  let _cachedPromise = null;
+  window.loadCamNangArticles = function loadCamNangArticles() {
+    if (!_cachedPromise) {
+      _cachedPromise = fetch("/static/guides_data.json?v=20261219c")
+        .then((r) => {
+          if (!r.ok) throw new Error("Không tải được danh sách cẩm nang.");
+          return r.json();
+        })
+        .then((arr) => {
+          window.CAM_NANG_ARTICLES = Array.isArray(arr) ? arr : [];
+          return window.CAM_NANG_ARTICLES;
+        })
+        .catch(() => {
+          window.CAM_NANG_ARTICLES = [];
+          return [];
+        });
+    }
+    return _cachedPromise;
+  };
+})();
