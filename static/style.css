@@ -2570,19 +2570,39 @@ input:focus, select:focus, button:focus-visible {
   margin: 12px 0 20px;
 }
 
-.rv-toc-row {
+.rv-toc-row,
+.rv-tab-row {
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  padding: 2px 0;
-  font-size: 14px;
-  border-bottom: 1px dotted #e2e8f0;
+  padding: 3px 0;
+  font-size: 14.5px;
+  line-height: 1.5;
 }
 
 .rv-toc-1 { font-weight: 700; }
 .rv-toc-2 { padding-left: 16px; }
 .rv-toc-3 { padding-left: 32px; font-size: 13.5px; color: #334155; }
 .rv-tab { flex: 1; }
+.rv-tab-left { min-width: 0; }
+.rv-tab-dots {
+  flex: 1 1 24px;
+  min-width: 18px;
+  border-bottom: 1px dotted #94a3b8;
+  transform: translateY(-3px);
+}
+.rv-tab-num {
+  flex-shrink: 0;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: #1e293b;
+}
+.rv-tab-space {
+  display: inline-block;
+  min-width: 1.4em;
+}
 
 .rv-img {
   display: block;
