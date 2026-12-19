@@ -23,6 +23,7 @@ from docx.oxml.ns import qn
 from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
+from PIL import Image as PILImage
 
 from docx_engine import analyze_docx, format_docx, scan_errors
 
@@ -117,8 +118,26 @@ def _render_docx_readonly_html(docx_path: Path) -> str:
                 if rid and rid in rels:
                     try:
                         img_part = rels[rid].target_part
+                        raw_blob = img_part.blob
                         ct = getattr(img_part, "content_type", "image/png") or "image/png"
-                        b64 = base64.b64encode(img_part.blob).decode("ascii")
+                        # Compress large embedded PNG charts to lightweight crisp JPEG for fast viewer loads
+                        if len(raw_blob) > 45000:
+                            with PILImage.open(io.BytesIO(raw_blob)) as im:
+                                if im.mode in ("RGBA", "P", "LA"):
+                                    bg = PILImage.new("RGB", im.size, (255, 255, 255))
+                                    rgba = im.convert("RGBA")
+                                    bg.paste(rgba, mask=rgba.split()[-1])
+                                    im = bg
+                                elif im.mode != "RGB":
+                                    im = im.convert("RGB")
+                                if im.width > 900:
+                                    nh = max(1, int(im.height * (900 / im.width)))
+                                    im = im.resize((900, nh), PILImage.LANCZOS)
+                                buf = io.BytesIO()
+                                im.save(buf, format="JPEG", quality=82, optimize=True)
+                                raw_blob = buf.getvalue()
+                                ct = "image/jpeg"
+                        b64 = base64.b64encode(raw_blob).decode("ascii")
                         parts.append(f'<img class="rv-img" src="data:{ct};base64,{b64}" alt="Minh họa bài mẫu" loading="lazy" />')
                     except Exception:
                         pass
@@ -418,7 +437,7 @@ async def get_sample_readonly_view(sample_id: str):
 
     sid = item["id"]
     if sid in _SAMPLE_HTML_CACHE:
-        return JSONResponse(_SAMPLE_HTML_CACHE[sid])
+        return JSONResponse(_SAMPLE_HTML_CACHE[sid], headers={"Cache-Control": "public, max-age=3600"})
 
     docx_path = BASE_DIR / "static" / "samples" / item["file"]
     if not docx_path.is_file():
@@ -436,10 +455,10 @@ async def get_sample_readonly_view(sample_id: str):
         "pages": item.get("pages", ""),
         "html": rendered_html,
     }
-    if len(_SAMPLE_HTML_CACHE) >= 12:
+    if len(_SAMPLE_HTML_CACHE) >= 20:
         _SAMPLE_HTML_CACHE.pop(next(iter(_SAMPLE_HTML_CACHE)))
     _SAMPLE_HTML_CACHE[sid] = payload
-    return JSONResponse(payload)
+    return JSONResponse(payload, headers={"Cache-Control": "public, max-age=3600"})
 
 
 @app.get("/robots.txt", response_class=PlainTextResponse)
