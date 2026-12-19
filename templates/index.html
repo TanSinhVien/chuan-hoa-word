@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="icon" href="/static/logo-tansinhvien.png?v=1" type="image/png" />
-  <link rel="stylesheet" href="/static/style.css?v=20261219c" />
+  <link rel="stylesheet" href="/static/style.css?v=20261219d" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -638,45 +638,121 @@
         </div>
 
         <div class="subtab-bar" role="tablist" aria-label="Mục Dịch vụ Tiểu Luận">
-          <button type="button" class="subtab-btn active" data-subtab="pricing">💰 Bảng Giá &amp; Đặt Tư Vấn</button>
-          <button type="button" class="subtab-btn" data-subtab="samples">📄 Bài Mẫu &amp; Quy Trình</button>
+          <button type="button" class="subtab-btn active" data-subtab="pricing">💰 Bảng Giá &amp; So Sánh Gói</button>
+          <button type="button" class="subtab-btn" data-subtab="samples">📄 Bài Mẫu</button>
         </div>
 
         <div id="subtab-pricing" class="subtab-panel">
-          <div class="service-grid">
-            <div class="service-item price-card">
-              <div class="service-tag">Gói Cơ Bản · Nhanh gọn</div>
-              <h3>1 Chương Tiểu Luận</h3>
-              <div class="price-val">25K</div>
+          <div class="service-grid pro-pricing-grid">
+            <div class="service-item price-card pro-card">
+              <div class="price-head">
+                <div class="service-tag">Gói Cơ Bản · Nhanh gọn</div>
+                <h3>1 Chương Tiểu Luận</h3>
+                <p class="price-sub">Cứu gấp 1 chương còn thiếu hoặc cần làm mẫu chuẩn</p>
+              </div>
+              <div class="price-val-row"><span class="price-val">25K</span><span class="price-unit">/ chương</span></div>
               <ul class="price-features">
                 <li>Biên tập mạch lạc, hạn chế dính Đạo văn &amp; AI</li>
-                <li>Trình bày Word chuẩn A4, số liệu &amp; hình ảnh rõ nét</li>
-                <li>Phù hợp khi cần cứu gấp 1 chương còn thiếu</li>
+                <li>Trình bày Word chuẩn A4, căn lề &amp; đánh số chuẩn</li>
+                <li>Kèm số liệu, bảng biểu &amp; hình ảnh minh họa cơ bản</li>
+                <li>Bàn giao nhanh trong 12–24 giờ</li>
               </ul>
-              <button type="button" class="btn btn-secondary btn-sm pick-pkg-btn" data-pkg="Gói Cơ Bản 25K (1 Chương)">Chọn gói này ↓</button>
+              <button type="button" class="btn btn-secondary btn-sm pick-pkg-btn" data-pkg="Gói Cơ Bản 25K (1 Chương)">Chọn Gói 25K ↓</button>
             </div>
-            <div class="service-item price-card featured">
-              <div class="service-tag">Gói Trung Cấp · Sinh viên chọn nhiều nhất</div>
-              <h3>Trọn Bộ Tiểu Luận (40–50 trang)</h3>
-              <div class="price-val">100K</div>
+            <div class="service-item price-card pro-card featured">
+              <div class="featured-ribbon">★ Sinh viên chọn nhiều nhất</div>
+              <div class="price-head">
+                <div class="service-tag">Gói Trung Cấp · Tiêu chuẩn A+</div>
+                <h3>Trọn Bộ Tiểu Luận (40–50 trang)</h3>
+                <p class="price-sub">Đầy đủ 3 chương, số liệu &amp; biểu đồ hoàn chỉnh</p>
+              </div>
+              <div class="price-val-row"><span class="price-val">100K</span><span class="price-unit">/ trọn bài</span></div>
               <ul class="price-features">
                 <li>Hạn chế tối đa dấu vết AI &amp; Đạo văn Turnitin</li>
-                <li>Số liệu thực tế cập nhật, bảng biểu &amp; hình ảnh minh họa</li>
-                <li>Biểu đồ phân tích số liệu + Bìa chuẩn 49 trường &amp; Mục lục tự động</li>
+                <li>Số liệu thực tế cập nhật 2–3 năm, nguồn trích dẫn chuẩn</li>
+                <li>Biểu đồ phân tích trực quan + Bìa 49 trường &amp; Mục lục tự động</li>
+                <li>Hỗ trợ chỉnh sửa tối đa 2 lượt theo góp ý giảng viên</li>
               </ul>
-              <button type="button" class="btn btn-primary btn-sm pick-pkg-btn" data-pkg="Gói Trung Cấp 100K (40-50 trang)">Chọn gói phổ biến ↓</button>
+              <button type="button" class="btn btn-primary btn-sm pick-pkg-btn" data-pkg="Gói Trung Cấp 100K (40-50 trang)">Chọn Gói 100K ↓</button>
             </div>
-            <div class="service-item price-card">
-              <div class="service-tag">Gói Cao Cấp · Chuyên sâu 1-1</div>
-              <h3>Tiểu Luận / Báo Cáo Chuyên Sâu (40–50 trang)</h3>
-              <div class="price-val">175K</div>
+            <div class="service-item price-card pro-card">
+              <div class="price-head">
+                <div class="service-tag">Gói Cao Cấp · Chuyên sâu 1-1</div>
+                <h3>Tiểu Luận / Báo Cáo Chuyên Sâu</h3>
+                <p class="price-sub">Dành cho bài đòi hỏi xử lý dữ liệu &amp; kèm 1-1 sát sao</p>
+              </div>
+              <div class="price-val-row"><span class="price-val">175K</span><span class="price-unit">/ trọn bài</span></div>
               <ul class="price-features">
-                <li>Tối ưu văn phong học thuật sạch AI &amp; Đạo văn</li>
+                <li>Tối ưu văn phong học thuật sạch AI &amp; Đạo văn chuyên sâu</li>
                 <li>Số liệu chính xác, hình ảnh &amp; biểu đồ phân tích chuyên sâu</li>
-                <li>Xử lý dữ liệu mô hình lớn, ảnh chụp quá trình chạy &amp; bảng số liệu gửi riêng</li>
-                <li>Đồng hành hỗ trợ chỉnh sửa 1-1 theo góp ý giảng viên</li>
+                <li>Chạy dữ liệu mô hình lớn (SPSS/Python/Orange), ảnh quá trình xử lý &amp; bảng số liệu gửi riêng</li>
+                <li>Đồng hành hỗ trợ 1-1 trọn gói đến khi chốt nộp</li>
               </ul>
-              <button type="button" class="btn btn-secondary btn-sm pick-pkg-btn" data-pkg="Gói Cao Cấp 175K (Chuyên sâu 1-1)">Chọn gói cao cấp ↓</button>
+              <button type="button" class="btn btn-secondary btn-sm pick-pkg-btn" data-pkg="Gói Cao Cấp 175K (Chuyên sâu 1-1)">Chọn Gói 175K ↓</button>
+            </div>
+          </div>
+
+          <!-- SIDE-BY-SIDE PACKAGE COMPARISON MATRIX -->
+          <div class="compare-pkg-box">
+            <div class="compare-pkg-head">
+              <h3>So sánh chi tiết 3 gói dịch vụ</h3>
+              <p class="muted">Dễ dàng chọn đúng gói phù hợp với yêu cầu môn học và ngân sách sinh viên</p>
+            </div>
+            <div class="compare-pkg-scroll">
+              <table class="compare-pkg-table">
+                <thead>
+                  <tr>
+                    <th class="col-feat">Hạng mục so sánh</th>
+                    <th>Gói Cơ Bản<div class="th-price">25K</div></th>
+                    <th class="col-hot">Gói Trung Cấp<div class="th-price">100K · Phổ biến</div></th>
+                    <th>Gói Cao Cấp<div class="th-price">175K</div></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="col-feat">Phạm vi &amp; dung lượng</td>
+                    <td>1 chương (~10–15 trang)</td>
+                    <td class="col-hot"><strong>Trọn bài 40–50 trang</strong></td>
+                    <td><strong>Trọn bài 40–50 trang</strong></td>
+                  </tr>
+                  <tr>
+                    <td class="col-feat">Rà soát giảm tỉ lệ AI &amp; Đạo văn Turnitin</td>
+                    <td><span class="chk-ok">✓</span> Tiêu chuẩn</td>
+                    <td class="col-hot"><span class="chk-ok">✓</span> Chuyên sâu</td>
+                    <td><span class="chk-ok">✓</span> Chuyên sâu + Soát kỹ</td>
+                  </tr>
+                  <tr>
+                    <td class="col-feat">Định dạng Word A4, Mục lục &amp; Bìa 49 trường</td>
+                    <td><span class="chk-ok">✓</span></td>
+                    <td class="col-hot"><span class="chk-ok">✓</span> Đầy đủ</td>
+                    <td><span class="chk-ok">✓</span> Đầy đủ</td>
+                  </tr>
+                  <tr>
+                    <td class="col-feat">Bảng số liệu &amp; Biểu đồ phân tích</td>
+                    <td>Hình ảnh / bảng cơ bản</td>
+                    <td class="col-hot"><span class="chk-ok">✓</span> Biểu đồ &amp; bảng phân tích</td>
+                    <td><span class="chk-ok">✓</span> Chuyên sâu + File số liệu riêng</td>
+                  </tr>
+                  <tr>
+                    <td class="col-feat">Chạy dữ liệu mô hình lớn (SPSS / Python / Orange)</td>
+                    <td><span class="chk-no">—</span></td>
+                    <td class="col-hot"><span class="chk-no">—</span></td>
+                    <td><span class="chk-ok">✓</span> Kèm ảnh quá trình chạy</td>
+                  </tr>
+                  <tr>
+                    <td class="col-feat">Chỉnh sửa theo góp ý giảng viên</td>
+                    <td>1 lượt chỉnh gọn</td>
+                    <td class="col-hot">2 lượt chỉnh sửa</td>
+                    <td><span class="chk-ok">✓</span> <strong>Đồng hành 1-1</strong></td>
+                  </tr>
+                  <tr>
+                    <td class="col-feat">Thời gian hoàn thiện dự kiến</td>
+                    <td>12 – 24 giờ</td>
+                    <td class="col-hot">2 – 3 ngày</td>
+                    <td>Ưu tiên tiến độ gấp</td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </div>
 
@@ -788,9 +864,8 @@
       <div class="guide-shell">
         <div id="guide-list-view">
           <div class="guide-hero">
-            <div class="service-hero-badge">📚 KHO KIẾN THỨC THỰC CHIẾN · CẬP NHẬT 2026</div>
-            <h1>50 Cẩm Nang Viết Luận Thực Chiến</h1>
-            <p class="subtitle">Trọn bộ 50 bài đúc kết kinh nghiệm thực tế kèm hình ảnh minh họa, so sánh ❌ lỗi sai thường gặp vs ✅ cách sửa chuẩn về Giảm AI, Anti-Turnitin, Word A4, SPSS, SWOT &amp; Bảo vệ điểm A+.</p>
+            <div class="service-hero-badge">📅 Cập nhật: 19/12/2026</div>
+            <h1 class="guide-hero-title">50+ Skill Tiểu Luận Thực Chiến</h1>
           </div>
 
           <div class="guide-toolbar">
@@ -934,7 +1009,7 @@
     </div>
   </div>
 
-  <script src="/static/guides.js?v=20261219c" defer></script>
-  <script src="/static/app.js?v=20261219c" defer></script>
+  <script src="/static/guides.js?v=20261219d" defer></script>
+  <script src="/static/app.js?v=20261219d" defer></script>
 </body>
 </html>
