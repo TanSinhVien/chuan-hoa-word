@@ -736,13 +736,10 @@
         .replace(/Đ/g, "d")
         .toLowerCase();
 
-    const schoolGroups = Array.from(covSchoolSelect.querySelectorAll("optgroup")).map((og) => ({
-      label: og.label,
-      options: Array.from(og.querySelectorAll("option")).map((opt) => ({
-        value: opt.value,
-        text: opt.textContent,
-        norm: normalizeVn(`${opt.value} ${opt.textContent}`),
-      })),
+    const allSchools = Array.from(covSchoolSelect.querySelectorAll("option")).map((opt) => ({
+      value: opt.value,
+      text: opt.textContent,
+      norm: normalizeVn(`${opt.value} ${opt.textContent}`),
     }));
 
     covSchoolSearch.addEventListener("input", () => {
@@ -752,20 +749,14 @@
       let firstVal = null;
       let keptPrev = false;
 
-      schoolGroups.forEach((grp) => {
-        const matched = q ? grp.options.filter((o) => o.norm.includes(q)) : grp.options;
-        if (!matched.length) return;
-        const og = document.createElement("optgroup");
-        og.label = grp.label;
-        matched.forEach((o) => {
-          const opt = document.createElement("option");
-          opt.value = o.value;
-          opt.textContent = o.text;
-          if (o.value === prevVal) keptPrev = true;
-          if (firstVal === null) firstVal = o.value;
-          og.appendChild(opt);
-        });
-        covSchoolSelect.appendChild(og);
+      const matched = q ? allSchools.filter((o) => o.norm.includes(q)) : allSchools;
+      matched.forEach((o) => {
+        const opt = document.createElement("option");
+        opt.value = o.value;
+        opt.textContent = o.text;
+        if (o.value === prevVal) keptPrev = true;
+        if (firstVal === null) firstVal = o.value;
+        covSchoolSelect.appendChild(opt);
       });
 
       if (keptPrev) {
