@@ -1082,11 +1082,9 @@
       card.setAttribute("role", "button");
       card.setAttribute("tabindex", "0");
       card.innerHTML = `
+        <span class="sample-vip-corner" aria-label="Bài mẫu VIP">VIP</span>
         <div class="sample-card-top">
-          <div class="sample-tags-left">
-            <span class="sample-vip-tag">MẪU VIP</span>
-            <span class="service-tag">${escapeHtml(s.subject)}</span>
-          </div>
+          <span class="service-tag">${escapeHtml(s.subject)}</span>
           <span class="sample-meta">${escapeHtml(s.pages || "Chuẩn A4")}</span>
         </div>
         <h4>${escapeHtml(s.title)}</h4>
@@ -1107,7 +1105,7 @@
     });
   }
 
-  // Read-only VIP Sample Reader Modal
+  // Read-only VIP Sample Reader Modal (with client cache, cold-start auto-retry & Retry button)
   const srModal = document.getElementById("sample-reader-modal");
   const srTitle = document.getElementById("sr-title");
   const srSubject = document.getElementById("sr-subject");
@@ -1116,31 +1114,86 @@
   const srBody = document.getElementById("sr-body");
   const srCloseBtn = document.getElementById("sr-close-btn");
   const srToPricingBtn = document.getElementById("sr-to-pricing-btn");
+  const sampleViewCache = new Map();
+  let activeSampleReqId = 0;
 
   function closeSampleReader() {
     if (srModal) srModal.hidden = true;
     document.body.style.overflow = "";
   }
 
+  async function fetchSampleViewWithRetry(sampleId, retries = 1) {
+    for (let attempt = 0; attempt <= retries; attempt++) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 35000);
+      try {
+        const res = await fetch(`/api/sample-view/${encodeURIComponent(sampleId)}`, { signal: controller.signal });
+        clearTimeout(timer);
+        const ct = (res.headers.get("content-type") || "").toLowerCase();
+        if (!ct.includes("application/json")) {
+          throw new Error("Máy chủ đang khởi động lại, vui lòng thử lại sau vài giây.");
+        }
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Không thể tải bài mẫu.");
+        return data;
+      } catch (err) {
+        clearTimeout(timer);
+        if (attempt < retries) {
+          await new Promise((r) => setTimeout(r, 1500));
+          continue;
+        }
+        throw err;
+      }
+    }
+  }
+
   async function openSampleReader(sample) {
     if (!srModal || !srDocPaper) return;
+    const reqId = ++activeSampleReqId;
     srTitle.textContent = sample.title;
     if (srSubject) srSubject.textContent = sample.subject;
     if (srPages) srPages.textContent = sample.pages || "Chuẩn A4";
-    srDocPaper.innerHTML = '<div class="sr-loading">Đang mở chế độ đọc bài mẫu VIP...</div>';
     srModal.hidden = false;
     document.body.style.overflow = "hidden";
     if (srBody) srBody.scrollTop = 0;
 
+    if (sampleViewCache.has(sample.id)) {
+      srDocPaper.innerHTML = sampleViewCache.get(sample.id);
+      return;
+    }
+
+    srDocPaper.innerHTML = '<div class="sr-loading">Đang mở chế độ đọc bài mẫu VIP...</div>';
+    const slowTimer = setTimeout(() => {
+      if (reqId === activeSampleReqId && srDocPaper.querySelector(".sr-loading")) {
+        srDocPaper.innerHTML = '<div class="sr-loading">Đang đánh thức máy chủ &amp; tải bài mẫu VIP (mất khoảng 5–15 giây lần đầu)...</div>';
+      }
+    }, 3500);
+
     try {
-      const res = await fetch(`/api/sample-view/${encodeURIComponent(sample.id)}`);
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.detail || "Không thể tải bài mẫu.");
-      srDocPaper.innerHTML = data.html || '<div class="sr-loading">Bài mẫu đang được cập nhật.</div>';
+      const data = await fetchSampleViewWithRetry(sample.id, 1);
+      clearTimeout(slowTimer);
+      if (reqId !== activeSampleReqId) return;
+      const html = data.html || '<div class="sr-loading">Bài mẫu đang được cập nhật.</div>';
+      sampleViewCache.set(sample.id, html);
+      srDocPaper.innerHTML = html;
     } catch (err) {
-      srDocPaper.innerHTML = `<div class="sr-loading" style="color:#dc2626;">${escapeHtml(err.message)}</div>`;
+      clearTimeout(slowTimer);
+      if (reqId !== activeSampleReqId) return;
+      const msg = err && err.name === "AbortError" ? "Kết nối hơi chậm do máy chủ đang khởi động." : (err.message || "Không thể tải bài mẫu.");
+      srDocPaper.innerHTML = `<div class="sr-loading" style="color:#b91c1c;">${escapeHtml(msg)}<div style="margin-top:12px;"><button type="button" id="sr-retry-btn" class="btn btn-primary btn-sm">Thử tải lại</button></div></div>`;
+      const retryBtn = document.getElementById("sr-retry-btn");
+      if (retryBtn) retryBtn.addEventListener("click", () => openSampleReader(sample));
     }
   }
+
+  // Silently wake Render server when entering Dịch vụ Tiểu Luận so sample reader opens instantly
+  navTabs.forEach((btn) => {
+    if (btn.dataset.tab === "service") {
+      btn.addEventListener("click", () => {
+        fetch("/health").catch(() => {});
+      });
+    }
+  });
 
   if (srCloseBtn) srCloseBtn.addEventListener("click", closeSampleReader);
   if (srModal) {

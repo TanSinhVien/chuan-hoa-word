@@ -2310,7 +2310,7 @@ input:focus, select:focus, button:focus-visible {
   }
 }
 
-/* === HIGH-CONTRAST FRAMED TRUST PILLS, SUBTABS & READ-ONLY VIP READER === */
+/* === SOFT FRAMED TRUST PILLS, CLEAN SUBTABS & CORNER VIP TAG === */
 .trust-strip-pro {
   display: flex;
   flex-wrap: wrap;
@@ -2320,57 +2320,56 @@ input:focus, select:focus, button:focus-visible {
 }
 
 .trust-card-pill {
-  padding: 8px 16px;
+  padding: 7px 15px;
   border-radius: 10px;
   background: #ffffff;
-  border: 1.5px solid #0f172a;
-  color: #0f172a;
+  border: 1px solid #cbd5e1;
+  color: #334155;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.1px;
-  box-shadow: 0 3px 0 #0f172a;
-  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease, color 0.15s ease;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 .trust-card-pill:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 5px 0 #1d4ed8;
-  border-color: #1d4ed8;
+  transform: translateY(-1px);
+  box-shadow: 0 3px 10px rgba(37, 99, 235, 0.09);
+  border-color: #93c5fd;
   color: #1d4ed8;
 }
 
-.subtab-bar-pro {
+.subtab-bar-soft {
   display: inline-flex;
-  gap: 10px;
-  padding: 6px;
-  border-radius: 14px;
-  background: #e2e8f0;
-  border: 1.5px solid #cbd5e1;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: #f1f5f9;
+  border: none;
   margin-bottom: 22px;
 }
 
-.subtab-bar-pro .subtab-btn {
-  padding: 10px 22px;
-  border-radius: 10px;
-  border: 1.5px solid #94a3b8;
-  background: #ffffff;
-  color: #0f172a;
-  font-weight: 700;
+.subtab-bar-soft .subtab-btn {
+  padding: 9px 20px;
+  border-radius: 9px;
+  border: none;
+  background: transparent;
+  color: #475569;
+  font-weight: 600;
   font-size: 14px;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+  box-shadow: none;
   transition: all 0.15s ease;
 }
 
-.subtab-bar-pro .subtab-btn:hover {
-  border-color: #1d4ed8;
+.subtab-bar-soft .subtab-btn:hover {
   color: #1d4ed8;
 }
 
-.subtab-bar-pro .subtab-btn.active {
-  background: #0f172a;
-  color: #ffffff;
-  border-color: #0f172a;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
+.subtab-bar-soft .subtab-btn.active {
+  background: #ffffff;
+  color: #2563eb;
+  font-weight: 700;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
 }
 
 .samples-vip-heading {
@@ -2381,27 +2380,34 @@ input:focus, select:focus, button:focus-visible {
   margin: 0 0 10px !important;
 }
 
-.sample-tags-left {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
+.sample-card-clickable {
+  position: relative;
+  cursor: pointer;
+  padding-top: 28px !important;
 }
 
-.sample-vip-tag {
-  display: inline-block;
-  padding: 3px 9px;
-  border-radius: 6px;
-  background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
-  color: #fde047;
+.sample-vip-corner {
+  position: absolute;
+  top: 8px;
+  left: 16px;
+  background: transparent;
+  color: #b45309;
+  opacity: 0.72;
   font-size: 10.5px;
   font-weight: 800;
-  letter-spacing: 0.6px;
+  letter-spacing: 1px;
   text-transform: uppercase;
+  pointer-events: none;
 }
 
-.sample-card-clickable {
-  cursor: pointer;
+.sample-vip-inline {
+  background: transparent;
+  color: #b45309;
+  opacity: 0.85;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
 }
 
 /* Full-screen Read-Only VIP Sample Reader Modal */
