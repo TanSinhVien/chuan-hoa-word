@@ -347,7 +347,7 @@ async def guide_detail_ssr(slug: str):
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="icon" href="/static/logo-tansinhvien.png?v=1" type="image/png" />
-  <link rel="stylesheet" href="/static/style.css?v=20261219c" />
+  <link rel="stylesheet" href="/static/style.css?v=20261219d" />
   <script type="application/ld+json">{ld_article}</script>
 </head>
 <body>
@@ -375,7 +375,7 @@ async def guide_detail_ssr(slug: str):
         <span class="muted">🕒 {guide.get("readMin", 5)} phút đọc · Cập nhật {html_lib.escape(guide.get("date", ""))}</span>
       </div>
       <h1>{title_esc}</h1>
-      <div id="ssr-guide-visual" class="guide-visual-hero" data-visual="{html_lib.escape(guide.get('visual', 'compare_box'))}" data-id="{guide['id']}"></div>
+      <div id="ssr-guide-visual" class="guide-visual-hero" data-visual="{html_lib.escape(guide.get('visual', 'compare_box'))}" data-id="{guide['id']}" data-tag="{tag_esc}" data-title="{title_esc}"></div>
       <div class="guide-reader-body">{guide["content"]}</div>
       <div class="guide-prev-next">{prev_next_html}</div>
       <div class="guide-related-box">
@@ -392,11 +392,11 @@ async def guide_detail_ssr(slug: str):
       </div>
     </article>
   </main>
-  <script src="/static/guides.js?v=20261219c"></script>
+  <script src="/static/guides.js?v=20261219d"></script>
   <script>
     (function(){{
       var el = document.getElementById("ssr-guide-visual");
-      if (el && window.getGuideSvg) el.innerHTML = window.getGuideSvg(el.dataset.visual, el.dataset.id);
+      if (el && window.getGuideSvg) el.innerHTML = window.getGuideSvg(el.dataset.visual, el.dataset.id, el.dataset.tag, el.dataset.title);
       var bar = document.getElementById("read-progress");
       window.addEventListener("scroll", function(){{
         if (!bar) return;
