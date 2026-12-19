@@ -79,7 +79,7 @@
           <!-- 0. COVER PAGE -->
           <div class="card" id="cover-card">
             <div class="card-head">
-              <h2>0. Ảnh Bìa</h2>
+              <h2>Tạo Ảnh Bìa</h2>
               <label class="cover-toggle">
                 <span>Áp dụng</span>
                 <input type="checkbox" id="opt-cover-enabled" />
@@ -97,63 +97,55 @@
                   <span>Trường (49 mẫu có sẵn logo)</span>
                   <input type="search" id="cov-school-search" placeholder="Tìm nhanh theo tên hoặc mã trường (VD: HIU, Hồng Bàng, UEH, KSA...)" style="margin-bottom:6px;" />
                   <select id="cov-school">
-                    <optgroup label="Công lập — TP.HCM &amp; Miền Nam">
-                      <option value="ufm" selected>Trường ĐH Tài chính – Marketing (UFM / DMS)</option>
-                      <option value="ueh">ĐH Kinh tế TP. Hồ Chí Minh (UEH / KSA)</option>
-                      <option value="vnuhcm">ĐH Quốc gia TP. Hồ Chí Minh (VNU-HCM)</option>
-                      <option value="hcmut">Trường ĐH Bách khoa – ĐHQG TP.HCM (HCMUT / QSB)</option>
-                      <option value="hcmus">Trường ĐH Khoa học Tự nhiên – ĐHQG TP.HCM (HCMUS / QST)</option>
-                      <option value="uel">Trường ĐH Kinh tế – Luật – ĐHQG TP.HCM (UEL / QSK)</option>
-                      <option value="ussh">Trường ĐH KHXH &amp; Nhân văn – ĐHQG TP.HCM (USSH / QSX)</option>
-                      <option value="uit">Trường ĐH Công nghệ Thông tin – ĐHQG TP.HCM (UIT / QSC)</option>
-                      <option value="iu">Trường ĐH Quốc tế – ĐHQG TP.HCM (IU / QSI)</option>
-                      <option value="hub">Trường ĐH Ngân hàng TP.HCM (HUB / NHS)</option>
-                      <option value="iuh">Trường ĐH Công nghiệp TP.HCM (IUH)</option>
-                      <option value="sgu">Trường ĐH Sài Gòn (SGU / SGD)</option>
-                      <option value="tdtu">Trường ĐH Tôn Đức Thắng (TDTU / DTT)</option>
-                      <option value="ou">Trường ĐH Mở TP.HCM (OU / MBS)</option>
-                      <option value="hcmute">Trường ĐH Sư phạm Kỹ thuật TP.HCM (HCMUTE / SPK)</option>
-                      <option value="hcmue">Trường ĐH Sư phạm TP.HCM (HCMUE / SPS)</option>
-                      <option value="ulaw">Trường ĐH Luật TP.HCM (ULAW / LPS)</option>
-                      <option value="ump">ĐH Y Dược TP.HCM (UMP / YDS)</option>
-                      <option value="nlu">Trường ĐH Nông Lâm TP.HCM (NLU / NLS)</option>
-                      <option value="uah">Trường ĐH Kiến trúc TP.HCM (UAH / KTS)</option>
-                    </optgroup>
-                    <optgroup label="Công lập — Miền Trung &amp; Tây Nam Bộ">
-                      <option value="due">Trường ĐH Kinh tế – ĐH Đà Nẵng (DUE / DDQ)</option>
-                      <option value="ctu">ĐH Cần Thơ (CTU / TCT)</option>
-                    </optgroup>
-                    <optgroup label="Công lập — Hà Nội &amp; Miền Bắc">
-                      <option value="neu">ĐH Kinh tế Quốc dân (NEU / KHA)</option>
-                      <option value="ftu">Trường ĐH Ngoại thương (FTU / NTH / NTS)</option>
-                      <option value="hust">ĐH Bách khoa Hà Nội (HUST / BKA)</option>
-                      <option value="vnu">ĐH Quốc gia Hà Nội (VNU)</option>
-                      <option value="uet">Trường ĐH Công nghệ – ĐHQG Hà Nội (UET / QHI)</option>
-                      <option value="ulis">Trường ĐH Ngoại ngữ – ĐHQG Hà Nội (ULIS / QHF)</option>
-                      <option value="tmu">Trường ĐH Thương mại (TMU / TMA)</option>
-                      <option value="hvtc">Học viện Tài chính (HVTC / HTC)</option>
-                      <option value="ba">Học viện Ngân hàng (BA / NHH)</option>
-                      <option value="hanu">Trường ĐH Hà Nội (HANU / NHF)</option>
-                      <option value="ptit">Học viện Công nghệ BCVT (PTIT / BVH / BVS)</option>
-                      <option value="haui">Trường ĐH Công nghiệp Hà Nội (HaUI / DCN)</option>
-                      <option value="hmu">Trường ĐH Y Hà Nội (HMU / YHB)</option>
-                      <option value="huce">Trường ĐH Xây dựng Hà Nội (HUCE / XDA)</option>
-                    </optgroup>
-                    <optgroup label="Tư thục &amp; Quốc tế">
-                      <option value="hiu">Trường ĐH Quốc tế Hồng Bàng (HIU)</option>
-                      <option value="vlu">Trường ĐH Văn Lang (VLU / DVL)</option>
-                      <option value="hutech">Trường ĐH Công nghệ TP.HCM (HUTECH / DKC)</option>
-                      <option value="uef">Trường ĐH Kinh tế – Tài chính TP.HCM (UEF)</option>
-                      <option value="fpt">Trường ĐH FPT (FPTU / FPT)</option>
-                      <option value="hsu">Trường ĐH Hoa Sen (HSU)</option>
-                      <option value="nttu">Trường ĐH Nguyễn Tất Thành (NTTU / NTT)</option>
-                      <option value="rmit">ĐH RMIT Việt Nam (RMIT / RMU)</option>
-                      <option value="gdu">Trường ĐH Gia Định (GDU)</option>
-                      <option value="vhu">Trường ĐH Văn Hiến (VHU / DVH)</option>
-                      <option value="dtu">ĐH Duy Tân (DTU / DDT)</option>
-                      <option value="tlu">Trường ĐH Thăng Long (TLU / DTL)</option>
-                      <option value="dnu">Trường ĐH Đại Nam (DNU / DDN)</option>
-                    </optgroup>
+                    <option value="ufm" selected>Trường ĐH Tài chính – Marketing (UFM / DMS)</option>
+                    <option value="ueh">ĐH Kinh tế TP. Hồ Chí Minh (UEH / KSA)</option>
+                    <option value="vnuhcm">ĐH Quốc gia TP. Hồ Chí Minh (VNU-HCM)</option>
+                    <option value="hcmut">Trường ĐH Bách khoa – ĐHQG TP.HCM (HCMUT / QSB)</option>
+                    <option value="hcmus">Trường ĐH Khoa học Tự nhiên – ĐHQG TP.HCM (HCMUS / QST)</option>
+                    <option value="uel">Trường ĐH Kinh tế – Luật – ĐHQG TP.HCM (UEL / QSK)</option>
+                    <option value="ussh">Trường ĐH KHXH &amp; Nhân văn – ĐHQG TP.HCM (USSH / QSX)</option>
+                    <option value="uit">Trường ĐH Công nghệ Thông tin – ĐHQG TP.HCM (UIT / QSC)</option>
+                    <option value="iu">Trường ĐH Quốc tế – ĐHQG TP.HCM (IU / QSI)</option>
+                    <option value="hub">Trường ĐH Ngân hàng TP.HCM (HUB / NHS)</option>
+                    <option value="iuh">Trường ĐH Công nghiệp TP.HCM (IUH)</option>
+                    <option value="sgu">Trường ĐH Sài Gòn (SGU / SGD)</option>
+                    <option value="tdtu">Trường ĐH Tôn Đức Thắng (TDTU / DTT)</option>
+                    <option value="ou">Trường ĐH Mở TP.HCM (OU / MBS)</option>
+                    <option value="hcmute">Trường ĐH Sư phạm Kỹ thuật TP.HCM (HCMUTE / SPK)</option>
+                    <option value="hcmue">Trường ĐH Sư phạm TP.HCM (HCMUE / SPS)</option>
+                    <option value="ulaw">Trường ĐH Luật TP.HCM (ULAW / LPS)</option>
+                    <option value="ump">ĐH Y Dược TP.HCM (UMP / YDS)</option>
+                    <option value="nlu">Trường ĐH Nông Lâm TP.HCM (NLU / NLS)</option>
+                    <option value="uah">Trường ĐH Kiến trúc TP.HCM (UAH / KTS)</option>
+                    <option value="due">Trường ĐH Kinh tế – ĐH Đà Nẵng (DUE / DDQ)</option>
+                    <option value="ctu">ĐH Cần Thơ (CTU / TCT)</option>
+                    <option value="neu">ĐH Kinh tế Quốc dân (NEU / KHA)</option>
+                    <option value="ftu">Trường ĐH Ngoại thương (FTU / NTH / NTS)</option>
+                    <option value="hust">ĐH Bách khoa Hà Nội (HUST / BKA)</option>
+                    <option value="vnu">ĐH Quốc gia Hà Nội (VNU)</option>
+                    <option value="uet">Trường ĐH Công nghệ – ĐHQG Hà Nội (UET / QHI)</option>
+                    <option value="ulis">Trường ĐH Ngoại ngữ – ĐHQG Hà Nội (ULIS / QHF)</option>
+                    <option value="tmu">Trường ĐH Thương mại (TMU / TMA)</option>
+                    <option value="hvtc">Học viện Tài chính (HVTC / HTC)</option>
+                    <option value="ba">Học viện Ngân hàng (BA / NHH)</option>
+                    <option value="hanu">Trường ĐH Hà Nội (HANU / NHF)</option>
+                    <option value="ptit">Học viện Công nghệ BCVT (PTIT / BVH / BVS)</option>
+                    <option value="haui">Trường ĐH Công nghiệp Hà Nội (HaUI / DCN)</option>
+                    <option value="hmu">Trường ĐH Y Hà Nội (HMU / YHB)</option>
+                    <option value="huce">Trường ĐH Xây dựng Hà Nội (HUCE / XDA)</option>
+                    <option value="hiu">Trường ĐH Quốc tế Hồng Bàng (HIU)</option>
+                    <option value="vlu">Trường ĐH Văn Lang (VLU / DVL)</option>
+                    <option value="hutech">Trường ĐH Công nghệ TP.HCM (HUTECH / DKC)</option>
+                    <option value="uef">Trường ĐH Kinh tế – Tài chính TP.HCM (UEF)</option>
+                    <option value="fpt">Trường ĐH FPT (FPTU / FPT)</option>
+                    <option value="hsu">Trường ĐH Hoa Sen (HSU)</option>
+                    <option value="nttu">Trường ĐH Nguyễn Tất Thành (NTTU / NTT)</option>
+                    <option value="rmit">ĐH RMIT Việt Nam (RMIT / RMU)</option>
+                    <option value="gdu">Trường ĐH Gia Định (GDU)</option>
+                    <option value="vhu">Trường ĐH Văn Hiến (VHU / DVH)</option>
+                    <option value="dtu">ĐH Duy Tân (DTU / DDT)</option>
+                    <option value="tlu">Trường ĐH Thăng Long (TLU / DTL)</option>
+                    <option value="dnu">Trường ĐH Đại Nam (DNU / DDN)</option>
                   </select>
                 </label>
                 <div class="school-logo-box" title="Logo trường sẽ tự chèn lên bìa">
@@ -780,6 +772,6 @@
   </div>
 
   <script src="/static/guides.js?v=20261216l" defer></script>
-  <script src="/static/app.js?v=20261219a" defer></script>
+  <script src="/static/app.js?v=20261219b" defer></script>
 </body>
 </html>
