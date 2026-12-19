@@ -5,6 +5,7 @@ Designed to run smoothly on Render Free Tier (512 MB RAM, in-memory TTL store).
 
 from __future__ import annotations
 
+import base64
 import html as html_lib
 import io
 import json
@@ -17,6 +18,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from docx import Document as DocxDocument
+from docx.oxml.ns import qn
 from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
@@ -29,10 +32,158 @@ MAX_FILE_SIZE = 10 * 1024 * 1024  # 10 MB limit for Render Free tier
 TTL_SECONDS = 30 * 60             # Auto-evict files from RAM after 30 minutes
 MAX_STORE_ITEMS = 40              # Hard cap on concurrent files in RAM
 
-app = FastAPI(title="Chuẩn Hóa Tiểu Luận – Định Dạng Word Tự Động", version="1.2.0")
+app = FastAPI(title="Chuẩn Hóa Tiểu Luận – Định Dạng Word Tự Động", version="1.3.0")
+
+
+@app.get("/static/samples/{filename:path}")
+async def block_raw_sample_download(filename: str):
+    """Protect VIP sample .docx files from direct downloading; serve read-only preview instead."""
+    raise HTTPException(status_code=403, detail="Bài mẫu VIP chỉ hỗ trợ chế độ đọc trực tuyến trên TânSinhViên.")
+
+
 app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
 
 _GUIDES_CACHE: list[dict[str, Any]] | None = None
+_SAMPLES_CACHE: list[dict[str, Any]] | None = None
+_SAMPLE_HTML_CACHE: dict[str, dict[str, Any]] = {}
+
+
+def _load_samples() -> list[dict[str, Any]]:
+    global _SAMPLES_CACHE
+    if _SAMPLES_CACHE is None:
+        spath = BASE_DIR / "static" / "samples_data.json"
+        if spath.is_file():
+            _SAMPLES_CACHE = json.loads(spath.read_text(encoding="utf-8"))
+        else:
+            _SAMPLES_CACHE = []
+    return _SAMPLES_CACHE
+
+
+def _render_docx_readonly_html(docx_path: Path) -> str:
+    """Convert a .docx sample essay into clean read-only HTML (text, updated TOC, colored tables, embedded charts)."""
+    doc = DocxDocument(str(docx_path))
+    rels = doc.part.rels
+    out: list[str] = []
+
+    def render_p(p_el) -> str:
+        pPr = p_el.find(qn("w:pPr"))
+        style_val = ""
+        jc_val = ""
+        if pPr is not None:
+            pStyle = pPr.find(qn("w:pStyle"))
+            if pStyle is not None:
+                style_val = pStyle.get(qn("w:val"), "")
+            jc = pPr.find(qn("w:jc"))
+            if jc is not None:
+                jc_val = jc.get(qn("w:val"), "")
+
+        align_css = {"center": "center", "right": "right", "both": "justify", "left": "left"}.get(jc_val, "")
+        parts: list[str] = []
+
+        in_instr = False
+        for node in p_el.iter():
+            tag = node.tag
+            if tag == qn("w:fldChar"):
+                ftype = node.get(qn("w:fldCharType"), "")
+                if ftype == "begin":
+                    in_instr = True
+                elif ftype in ("separate", "end"):
+                    in_instr = False
+            elif tag == qn("w:instrText"):
+                continue
+            elif tag == qn("w:t") and not in_instr:
+                txt = node.text or ""
+                if not txt:
+                    continue
+                parent_r = node.getparent()
+                rPr = parent_r.find(qn("w:rPr")) if parent_r is not None else None
+                bold = False
+                italic = False
+                if rPr is not None:
+                    b_el = rPr.find(qn("w:b"))
+                    i_el = rPr.find(qn("w:i"))
+                    bold = b_el is not None and b_el.get(qn("w:val"), "true") not in ("0", "false")
+                    italic = i_el is not None and i_el.get(qn("w:val"), "true") not in ("0", "false")
+                frag = html_lib.escape(txt)
+                if bold:
+                    frag = f"<strong>{frag}</strong>"
+                if italic:
+                    frag = f"<em>{frag}</em>"
+                parts.append(frag)
+            elif tag == qn("w:tab") and not in_instr:
+                parts.append('<span class="rv-tab"></span>')
+            elif tag == qn("a:blip"):
+                rid = node.get("{http://schemas.openxmlformats.org/officeDocument/2006/relationships}embed")
+                if rid and rid in rels:
+                    try:
+                        img_part = rels[rid].target_part
+                        ct = getattr(img_part, "content_type", "image/png") or "image/png"
+                        b64 = base64.b64encode(img_part.blob).decode("ascii")
+                        parts.append(f'<img class="rv-img" src="data:{ct};base64,{b64}" alt="Minh họa bài mẫu" loading="lazy" />')
+                    except Exception:
+                        pass
+
+        content = "".join(parts).strip()
+        if not content:
+            return ""
+
+        sl = style_val.lower()
+        st_attr = f' style="text-align:{align_css}"' if align_css else ""
+        if sl.startswith("heading1"):
+            return f'<h2 class="rv-h1"{st_attr}>{content}</h2>'
+        if sl.startswith("heading2"):
+            return f'<h3 class="rv-h2"{st_attr}>{content}</h3>'
+        if sl.startswith("heading3"):
+            return f'<h4 class="rv-h3"{st_attr}>{content}</h4>'
+        if sl.startswith("toc"):
+            lvl = sl[-1] if sl[-1] in ("1", "2", "3") else "1"
+            return f'<div class="rv-toc-row rv-toc-{lvl}">{content}</div>'
+        return f'<p class="rv-p"{st_attr}>{content}</p>'
+
+    def render_tbl(tbl_el) -> str:
+        rows_html: list[str] = []
+        tr_list = tbl_el.findall(qn("w:tr"))
+        for r_idx, tr in enumerate(tr_list):
+            cells_html: list[str] = []
+            for tc in tr.findall(qn("w:tc")):
+                tcPr = tc.find(qn("w:tcPr"))
+                bg_style = ""
+                if tcPr is not None:
+                    shd = tcPr.find(qn("w:shd"))
+                    if shd is not None:
+                        fill = shd.get(qn("w:fill"), "")
+                        if fill and fill.lower() not in ("auto", "ffffff", "none"):
+                            bg_style = f' style="background:#{html_lib.escape(fill)}"'
+                cell_ps = [render_p(p) for p in tc.findall(qn("w:p"))]
+                cell_body = "".join(x for x in cell_ps if x) or "&nbsp;"
+                tag = "th" if r_idx == 0 else "td"
+                cells_html.append(f"<{tag}{bg_style}>{cell_body}</{tag}>")
+            if cells_html:
+                rows_html.append(f"<tr>{''.join(cells_html)}</tr>")
+        if not rows_html:
+            return ""
+        return f'<div class="rv-table-wrap"><table class="rv-table">{"".join(rows_html)}</table></div>'
+
+    def walk_container(container) -> None:
+        for child in container:
+            tag = child.tag
+            if tag == qn("w:p"):
+                h = render_p(child)
+                if h:
+                    out.append(h)
+            elif tag == qn("w:tbl"):
+                h = render_tbl(child)
+                if h:
+                    out.append(h)
+            elif tag == qn("w:sdt"):
+                sdt_content = child.find(qn("w:sdtContent"))
+                if sdt_content is not None:
+                    out.append('<div class="rv-toc-box">')
+                    walk_container(sdt_content)
+                    out.append("</div>")
+
+    walk_container(doc.element.body)
+    return "\n".join(out)
 
 
 def _load_guides() -> list[dict[str, Any]]:
@@ -255,6 +406,40 @@ async def submit_order(request: Request):
             print(f"[ORDER_GSHEET_ERROR] {exc}", flush=True)
 
     return {"status": "ok", "sheet_saved": sheet_saved, "summary": summary}
+
+
+@app.get("/api/sample-view/{sample_id}")
+async def get_sample_readonly_view(sample_id: str):
+    """Return read-only rendered HTML for a VIP sample essay (cached in RAM, max 12 entries)."""
+    samples = _load_samples()
+    item = next((s for s in samples if str(s.get("id", "")).upper() == sample_id.strip().upper()), None)
+    if item is None:
+        raise HTTPException(status_code=404, detail="Không tìm thấy bài mẫu này.")
+
+    sid = item["id"]
+    if sid in _SAMPLE_HTML_CACHE:
+        return JSONResponse(_SAMPLE_HTML_CACHE[sid])
+
+    docx_path = BASE_DIR / "static" / "samples" / item["file"]
+    if not docx_path.is_file():
+        raise HTTPException(status_code=404, detail="Tệp bài mẫu chưa sẵn sàng.")
+
+    try:
+        rendered_html = _render_docx_readonly_html(docx_path)
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Không thể hiển thị bài mẫu: {exc}") from exc
+
+    payload = {
+        "id": sid,
+        "subject": item["subject"],
+        "title": item["title"],
+        "pages": item.get("pages", ""),
+        "html": rendered_html,
+    }
+    if len(_SAMPLE_HTML_CACHE) >= 12:
+        _SAMPLE_HTML_CACHE.pop(next(iter(_SAMPLE_HTML_CACHE)))
+    _SAMPLE_HTML_CACHE[sid] = payload
+    return JSONResponse(payload)
 
 
 @app.get("/robots.txt", response_class=PlainTextResponse)
