@@ -708,6 +708,7 @@
   const coverFields = document.getElementById("cover-fields");
   const covSchoolSelect = document.getElementById("cov-school");
   const covSchoolLogo = document.getElementById("cov-school-logo");
+  const covSchoolSearch = document.getElementById("cov-school-search");
 
   if (coverCheckbox && coverFields) {
     coverFields.hidden = !coverCheckbox.checked;
@@ -716,9 +717,63 @@
     });
   }
 
-  if (covSchoolSelect && covSchoolLogo) {
-    covSchoolSelect.addEventListener("change", () => {
+  function updateSchoolLogo() {
+    if (covSchoolSelect && covSchoolLogo && covSchoolSelect.value) {
       covSchoolLogo.src = `/static/logos/${covSchoolSelect.value}.png`;
+    }
+  }
+
+  if (covSchoolSelect && covSchoolLogo) {
+    covSchoolSelect.addEventListener("change", updateSchoolLogo);
+  }
+
+  if (covSchoolSearch && covSchoolSelect) {
+    const normalizeVn = (s) =>
+      String(s || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/đ/g, "d")
+        .replace(/Đ/g, "d")
+        .toLowerCase();
+
+    const schoolGroups = Array.from(covSchoolSelect.querySelectorAll("optgroup")).map((og) => ({
+      label: og.label,
+      options: Array.from(og.querySelectorAll("option")).map((opt) => ({
+        value: opt.value,
+        text: opt.textContent,
+        norm: normalizeVn(`${opt.value} ${opt.textContent}`),
+      })),
+    }));
+
+    covSchoolSearch.addEventListener("input", () => {
+      const q = normalizeVn(covSchoolSearch.value.trim());
+      const prevVal = covSchoolSelect.value;
+      covSchoolSelect.innerHTML = "";
+      let firstVal = null;
+      let keptPrev = false;
+
+      schoolGroups.forEach((grp) => {
+        const matched = q ? grp.options.filter((o) => o.norm.includes(q)) : grp.options;
+        if (!matched.length) return;
+        const og = document.createElement("optgroup");
+        og.label = grp.label;
+        matched.forEach((o) => {
+          const opt = document.createElement("option");
+          opt.value = o.value;
+          opt.textContent = o.text;
+          if (o.value === prevVal) keptPrev = true;
+          if (firstVal === null) firstVal = o.value;
+          og.appendChild(opt);
+        });
+        covSchoolSelect.appendChild(og);
+      });
+
+      if (keptPrev) {
+        covSchoolSelect.value = prevVal;
+      } else if (firstVal !== null) {
+        covSchoolSelect.value = firstVal;
+      }
+      updateSchoolLogo();
     });
   }
 
