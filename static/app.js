@@ -853,7 +853,7 @@
     document.getElementById("guide-reader-date").textContent = `🕒 ${article.readMin || 5} phút đọc · Cập nhật ${article.date}`;
     document.getElementById("guide-reader-title").textContent = article.title;
     if (guideReaderVisual && window.getGuideSvg) {
-      guideReaderVisual.innerHTML = window.getGuideSvg(article.visual, article.id);
+      guideReaderVisual.innerHTML = window.getGuideSvg(article.visual, article.id, article.tag, article.title);
     }
     document.getElementById("guide-reader-body").innerHTML = article.content;
 
@@ -938,7 +938,7 @@
       const card = document.createElement("button");
       card.type = "button";
       card.className = "guide-card guide-card-visual";
-      const thumbSvg = window.getGuideSvg ? window.getGuideSvg(art.visual, art.id) : "";
+      const thumbSvg = window.getGuideSvg ? window.getGuideSvg(art.visual, art.id, art.tag, art.title) : "";
       card.innerHTML = `
         <div class="guide-card-thumb">${thumbSvg}</div>
         <div class="guide-card-body">
