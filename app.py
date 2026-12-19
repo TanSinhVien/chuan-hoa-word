@@ -5,6 +5,7 @@ Designed to run smoothly on Render Free Tier (512 MB RAM, in-memory TTL store).
 
 from __future__ import annotations
 
+import html as html_lib
 import io
 import json
 import os
@@ -17,18 +18,32 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, File, HTTPException, Request, UploadFile
-from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
 from docx_engine import analyze_docx, format_docx, scan_errors
 
 BASE_DIR = Path(__file__).resolve().parent
+SITE_URL = "https://tansinhvien.onrender.com"
 MAX_FILE_SIZE = 10 * 1024 * 1024  # 10 MB limit for Render Free tier
 TTL_SECONDS = 30 * 60             # Auto-evict files from RAM after 30 minutes
 MAX_STORE_ITEMS = 40              # Hard cap on concurrent files in RAM
 
-app = FastAPI(title="Chuẩn Hóa Tiểu Luận – Định Dạng Word Tự Động", version="1.0.0")
+app = FastAPI(title="Chuẩn Hóa Tiểu Luận – Định Dạng Word Tự Động", version="1.2.0")
 app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
+
+_GUIDES_CACHE: list[dict[str, Any]] | None = None
+
+
+def _load_guides() -> list[dict[str, Any]]:
+    global _GUIDES_CACHE
+    if _GUIDES_CACHE is None:
+        gpath = BASE_DIR / "static" / "guides_data.json"
+        if gpath.is_file():
+            _GUIDES_CACHE = json.loads(gpath.read_text(encoding="utf-8"))
+        else:
+            _GUIDES_CACHE = []
+    return _GUIDES_CACHE
 
 
 @dataclass
@@ -206,3 +221,190 @@ async def submit_feedback(request: Request):
             print(f"[FEEDBACK_GSHEET_ERROR] {exc}", flush=True)
 
     return {"status": "ok", "sheet_saved": sheet_saved}
+
+
+@app.post("/order")
+async def submit_order(request: Request):
+    data: dict[str, Any] = await request.json()
+    contact = str(data.get("contact", "")).strip()
+    if not contact:
+        raise HTTPException(status_code=400, detail="Vui lòng nhập số Zalo hoặc SĐT để nhận báo giá.")
+    vn_time = time.strftime("%d/%m/%Y %H:%M:%S", time.gmtime(time.time() + 7 * 3600))
+    pkg = str(data.get("package", "Tư vấn chung")).strip()[:80]
+    school = str(data.get("school", "")).strip()[:120]
+    topic = str(data.get("topic", "")).strip()[:300]
+    deadline = str(data.get("deadline", "")).strip()[:80]
+    note = str(data.get("note", "")).strip()[:1000]
+    summary = f"Gói: {pkg} | Trường/Ngành: {school or 'Chưa ghi'} | Đề tài: {topic or 'Cần gợi ý'} | Deadline: {deadline or 'Chưa ghi'} | Ghi chú: {note}"
+    item = {
+        "time": vn_time,
+        "rating": 5,
+        "name": f"{contact[:40]} ({school[:35]})" if school else contact[:80],
+        "category": f"Đặt tư vấn: {pkg}",
+        "message": summary[:2000],
+    }
+    print(f"[ORDER] {item['time']} | {item['name']} | {summary}", flush=True)
+
+    webhook_url = os.environ.get("GSHEET_WEBHOOK_URL", "").strip()
+    sheet_saved = False
+    if webhook_url:
+        try:
+            _post_to_gsheet(webhook_url, item)
+            sheet_saved = True
+        except Exception as exc:
+            print(f"[ORDER_GSHEET_ERROR] {exc}", flush=True)
+
+    return {"status": "ok", "sheet_saved": sheet_saved, "summary": summary}
+
+
+@app.get("/robots.txt", response_class=PlainTextResponse)
+async def robots_txt():
+    return f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n"
+
+
+@app.get("/sitemap.xml")
+async def sitemap_xml():
+    guides = _load_guides()
+    today = time.strftime("%Y-%m-%d", time.gmtime(time.time() + 7 * 3600))
+    urls = [
+        f"  <url><loc>{SITE_URL}/</loc><lastmod>{today}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>"
+    ]
+    for g in guides:
+        slug = urllib.parse.quote(str(g.get("slug", "")))
+        urls.append(
+            f"  <url><loc>{SITE_URL}/cam-nang/{slug}</loc><lastmod>{today}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>"
+        )
+    xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "\n".join(urls)
+        + "\n</urlset>\n"
+    )
+    return Response(content=xml, media_type="application/xml; charset=utf-8")
+
+
+@app.get("/cam-nang/{slug}", response_class=HTMLResponse)
+async def guide_detail_ssr(slug: str):
+    guides = _load_guides()
+    by_id = {g["id"]: g for g in guides}
+    guide = next((g for g in guides if g.get("slug") == slug), None)
+    if guide is None:
+        raise HTTPException(status_code=404, detail="Không tìm thấy bài cẩm nang này.")
+
+    idx = next(i for i, g in enumerate(guides) if g["id"] == guide["id"])
+    prev_g = guides[idx - 1] if idx > 0 else None
+    next_g = guides[idx + 1] if idx + 1 < len(guides) else None
+    rel_guides = [by_id[rid] for rid in guide.get("related", []) if rid in by_id and rid != guide["id"]][:4]
+
+    title_esc = html_lib.escape(guide["title"])
+    desc_esc = html_lib.escape(guide["excerpt"])
+    tag_esc = html_lib.escape(guide["tag"])
+    canon = f"{SITE_URL}/cam-nang/{guide['slug']}"
+
+    ld_article = json.dumps({
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": guide["title"],
+        "description": guide["excerpt"],
+        "inLanguage": "vi",
+        "author": {"@type": "Organization", "name": "TânSinhViên"},
+        "publisher": {
+            "@type": "Organization",
+            "name": "TânSinhViên",
+            "logo": {"@type": "ImageObject", "url": f"{SITE_URL}/static/logo-tansinhvien.png"},
+        },
+        "mainEntityOfPage": canon,
+    }, ensure_ascii=False)
+
+    rel_html = "".join(
+        f'<a class="rel-card" href="/cam-nang/{html_lib.escape(rg["slug"])}">'
+        f'<span class="service-tag">{html_lib.escape(rg["tag"])}</span>'
+        f'<strong>{html_lib.escape(rg["title"])}</strong>'
+        f'<span class="muted">🕒 {rg.get("readMin", 5)} phút đọc →</span></a>'
+        for rg in rel_guides
+    )
+    prev_next_html = (
+        (f'<a class="btn btn-secondary btn-sm" href="/cam-nang/{html_lib.escape(prev_g["slug"])}">← Cẩm nang Số {prev_g["id"]}</a>' if prev_g else "<span></span>")
+        + (f'<a class="btn btn-secondary btn-sm" href="/cam-nang/{html_lib.escape(next_g["slug"])}">Cẩm nang Số {next_g["id"]} →</a>' if next_g else "<span></span>")
+    )
+
+    page_html = f"""<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{title_esc} | TânSinhViên</title>
+  <meta name="description" content="{desc_esc}" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="{canon}" />
+  <meta property="og:type" content="article" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta property="og:title" content="{title_esc}" />
+  <meta property="og:description" content="{desc_esc}" />
+  <meta property="og:url" content="{canon}" />
+  <meta property="og:image" content="{SITE_URL}/static/logo-tansinhvien.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" href="/static/logo-tansinhvien.png?v=1" type="image/png" />
+  <link rel="stylesheet" href="/static/style.css?v=20261219c" />
+  <script type="application/ld+json">{ld_article}</script>
+</head>
+<body>
+  <div id="read-progress" class="read-progress"></div>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="/" class="brand" style="text-decoration:none;color:inherit;">
+        <img src="/static/logo-tansinhvien.png?v=1" alt="TânSinhViên" class="brand-logo" />
+        <span class="brand-sep">-</span>
+        <span class="brand-tagline">Mục lục Tự Động Word</span>
+      </a>
+      <nav class="main-nav" aria-label="Điều hướng chính">
+        <a class="nav-tab" href="/?tab=word">Word Tự Động</a>
+        <a class="nav-tab" href="/?tab=service">Dịch vụ Tiểu Luận</a>
+        <a class="nav-tab active" href="/?tab=guide">50 Cẩm Nang</a>
+        <a class="nav-tab" href="/?tab=social">Kênh Truyền Thông</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container main-content">
+    <article class="guide-reader" style="margin:0 auto;">
+      <div class="guide-breadcrumb"><a href="/?tab=guide">← Tất cả 50 Cẩm Nang Viết Luận</a> <span>/</span> <span>{tag_esc}</span></div>
+      <div class="guide-reader-meta">
+        <span class="service-tag">{tag_esc}</span>
+        <span class="muted">🕒 {guide.get("readMin", 5)} phút đọc · Cập nhật {html_lib.escape(guide.get("date", ""))}</span>
+      </div>
+      <h1>{title_esc}</h1>
+      <div id="ssr-guide-visual" class="guide-visual-hero" data-visual="{html_lib.escape(guide.get('visual', 'compare_box'))}" data-id="{guide['id']}"></div>
+      <div class="guide-reader-body">{guide["content"]}</div>
+      <div class="guide-prev-next">{prev_next_html}</div>
+      <div class="guide-related-box">
+        <h3>📚 Đọc tiếp các Cẩm nang liên quan</h3>
+        <div class="rel-grid">{rel_html}</div>
+      </div>
+      <div class="guide-reader-cta">
+        <p><strong>Muốn định dạng Word chuẩn A4, chèn bìa 49 trường &amp; mục lục tự động trong 10 giây?</strong></p>
+        <div class="done-actions">
+          <a href="/?tab=word" class="btn btn-primary">Dùng Word Tự Động miễn phí</a>
+          <a href="/?tab=service" class="btn btn-secondary">Xem Bảng Giá Hỗ Trợ 1-1</a>
+          <a href="https://zalo.me/0934335181" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">Nhắn Zalo 0934.335.181</a>
+        </div>
+      </div>
+    </article>
+  </main>
+  <script src="/static/guides.js?v=20261219c"></script>
+  <script>
+    (function(){{
+      var el = document.getElementById("ssr-guide-visual");
+      if (el && window.getGuideSvg) el.innerHTML = window.getGuideSvg(el.dataset.visual, el.dataset.id);
+      var bar = document.getElementById("read-progress");
+      window.addEventListener("scroll", function(){{
+        if (!bar) return;
+        var h = document.documentElement.scrollHeight - window.innerHeight;
+        bar.style.width = h > 0 ? Math.min(100, Math.round((window.scrollY / h) * 100)) + "%" : "0%";
+      }}, {{ passive: true }});
+    }})();
+  </script>
+</body>
+</html>"""
+    return HTMLResponse(content=page_html)
