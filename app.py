@@ -347,7 +347,7 @@ async def guide_detail_ssr(slug: str):
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="icon" href="/static/logo-tansinhvien.png?v=1" type="image/png" />
-  <link rel="stylesheet" href="/static/style.css?v=20261219d" />
+  <link rel="stylesheet" href="/static/style.css?v=20261219e" />
   <script type="application/ld+json">{ld_article}</script>
 </head>
 <body>
@@ -392,7 +392,7 @@ async def guide_detail_ssr(slug: str):
       </div>
     </article>
   </main>
-  <script src="/static/guides.js?v=20261219d"></script>
+  <script src="/static/guides.js?v=20261219e"></script>
   <script>
     (function(){{
       var el = document.getElementById("ssr-guide-visual");
