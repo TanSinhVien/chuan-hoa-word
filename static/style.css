@@ -2309,3 +2309,337 @@ input:focus, select:focus, button:focus-visible {
     grid-template-columns: 1fr;
   }
 }
+
+/* === HIGH-CONTRAST FRAMED TRUST PILLS, SUBTABS & READ-ONLY VIP READER === */
+.trust-strip-pro {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 14px 0 22px;
+}
+
+.trust-card-pill {
+  padding: 8px 16px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1.5px solid #0f172a;
+  color: #0f172a;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1px;
+  box-shadow: 0 3px 0 #0f172a;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.trust-card-pill:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 0 #1d4ed8;
+  border-color: #1d4ed8;
+  color: #1d4ed8;
+}
+
+.subtab-bar-pro {
+  display: inline-flex;
+  gap: 10px;
+  padding: 6px;
+  border-radius: 14px;
+  background: #e2e8f0;
+  border: 1.5px solid #cbd5e1;
+  margin-bottom: 22px;
+}
+
+.subtab-bar-pro .subtab-btn {
+  padding: 10px 22px;
+  border-radius: 10px;
+  border: 1.5px solid #94a3b8;
+  background: #ffffff;
+  color: #0f172a;
+  font-weight: 700;
+  font-size: 14px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+  transition: all 0.15s ease;
+}
+
+.subtab-bar-pro .subtab-btn:hover {
+  border-color: #1d4ed8;
+  color: #1d4ed8;
+}
+
+.subtab-bar-pro .subtab-btn.active {
+  background: #0f172a;
+  color: #ffffff;
+  border-color: #0f172a;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
+}
+
+.samples-vip-heading {
+  font-size: clamp(22px, 3vw, 28px) !important;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: -0.02em;
+  margin: 0 0 10px !important;
+}
+
+.sample-tags-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.sample-vip-tag {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+  color: #fde047;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+.sample-card-clickable {
+  cursor: pointer;
+}
+
+/* Full-screen Read-Only VIP Sample Reader Modal */
+.sample-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.sample-modal-shell {
+  width: 100%;
+  max-width: 920px;
+  height: 90vh;
+  background: #f1f5f9;
+  border-radius: 16px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.45);
+  border: 1px solid #cbd5e1;
+}
+
+.sample-modal-header {
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+  padding: 14px 20px;
+  position: relative;
+}
+
+.sr-head-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+  padding-right: 90px;
+}
+
+.sample-modal-header h3 {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.35;
+  color: #0f172a;
+  padding-right: 90px;
+}
+
+.sr-close-btn {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.sr-close-btn:hover {
+  background: #fee2e2;
+  border-color: #ef4444;
+  color: #b91c1c;
+}
+
+.sample-modal-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+  position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.sr-watermark-layer {
+  position: sticky;
+  top: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.sr-watermark-layer::after {
+  content: "BÀI MẪU VIP · TÂNSINHVIÊN · 0934.335.181";
+  position: fixed;
+  top: 52%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-26deg);
+  font-size: clamp(20px, 3.6vw, 38px);
+  font-weight: 800;
+  color: rgba(30, 58, 138, 0.09);
+  letter-spacing: 3px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.sr-doc-paper {
+  max-width: 790px;
+  margin: 0 auto;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.08);
+  padding: 40px 48px;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: #111827;
+}
+
+.sr-loading {
+  text-align: center;
+  padding: 48px 16px;
+  font-family: "Be Vietnam Pro", sans-serif;
+  font-size: 14px;
+  color: #475569;
+}
+
+.rv-h1 {
+  font-size: 18px;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 26px 0 10px;
+  padding-top: 12px;
+  border-top: 1px dashed #e2e8f0;
+  text-transform: uppercase;
+}
+
+.rv-h2 {
+  font-size: 16.5px;
+  font-weight: 700;
+  color: #1e3a8a;
+  margin: 18px 0 8px;
+}
+
+.rv-h3 {
+  font-size: 15.5px;
+  font-weight: 700;
+  font-style: italic;
+  color: #1e293b;
+  margin: 14px 0 6px;
+}
+
+.rv-p {
+  margin: 0 0 9px;
+}
+
+.rv-toc-box {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 14px 18px;
+  margin: 12px 0 20px;
+}
+
+.rv-toc-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 0;
+  font-size: 14px;
+  border-bottom: 1px dotted #e2e8f0;
+}
+
+.rv-toc-1 { font-weight: 700; }
+.rv-toc-2 { padding-left: 16px; }
+.rv-toc-3 { padding-left: 32px; font-size: 13.5px; color: #334155; }
+.rv-tab { flex: 1; }
+
+.rv-img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 12px auto;
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+.rv-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 14px 0;
+}
+
+.rv-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  border-top: 2px solid #1f4e79;
+  border-bottom: 2px solid #1f4e79;
+}
+
+.rv-table th,
+.rv-table td {
+  border: 1px solid #cbd5e1;
+  padding: 7px 9px;
+  vertical-align: top;
+}
+
+.rv-table th {
+  background: #e6eef7;
+  color: #1b365d;
+  font-weight: 700;
+}
+
+.sample-modal-footer {
+  background: #ffffff;
+  border-top: 1px solid #e2e8f0;
+  padding: 12px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.sr-foot-note {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.sr-foot-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 720px) {
+  .sample-modal-backdrop { padding: 6px; }
+  .sample-modal-shell { height: 95vh; }
+  .sample-modal-body { padding: 10px; }
+  .sr-doc-paper { padding: 20px 16px; font-size: 14.5px; }
+}

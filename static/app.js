@@ -1078,22 +1078,90 @@
     }
     filtered.forEach((s) => {
       const card = document.createElement("div");
-      card.className = "sample-card";
-      const dlHref = `/static/samples/${encodeURIComponent(s.file)}`;
+      card.className = "sample-card sample-card-clickable";
+      card.setAttribute("role", "button");
+      card.setAttribute("tabindex", "0");
       card.innerHTML = `
         <div class="sample-card-top">
-          <span class="service-tag">${escapeHtml(s.subject)}</span>
-          <span class="sample-meta">DOCX · ${escapeHtml(s.pages || "Chuẩn A4")}${s.sizeKB ? ` · ${s.sizeKB} KB` : ""}</span>
+          <div class="sample-tags-left">
+            <span class="sample-vip-tag">MẪU VIP</span>
+            <span class="service-tag">${escapeHtml(s.subject)}</span>
+          </div>
+          <span class="sample-meta">${escapeHtml(s.pages || "Chuẩn A4")}</span>
         </div>
         <h4>${escapeHtml(s.title)}</h4>
         <p class="muted">${escapeHtml(s.desc || "Bài tiểu luận mẫu chuẩn A4 đầy đủ bìa, mục lục tự động, bảng biểu và tài liệu tham khảo.")}</p>
         <div class="sample-card-actions">
-          <a href="${dlHref}" download="${escapeHtml(s.file)}" class="btn btn-primary btn-sm">⬇️ Tải file Word (.docx)</a>
+          <button type="button" class="btn btn-primary btn-sm open-sample-btn">Xem chế độ đọc →</button>
         </div>
       `;
+      const openHandler = () => openSampleReader(s);
+      card.addEventListener("click", openHandler);
+      card.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openHandler();
+        }
+      });
       sampleGrid.appendChild(card);
     });
   }
+
+  // Read-only VIP Sample Reader Modal
+  const srModal = document.getElementById("sample-reader-modal");
+  const srTitle = document.getElementById("sr-title");
+  const srSubject = document.getElementById("sr-subject");
+  const srPages = document.getElementById("sr-pages");
+  const srDocPaper = document.getElementById("sr-doc-paper");
+  const srBody = document.getElementById("sr-body");
+  const srCloseBtn = document.getElementById("sr-close-btn");
+  const srToPricingBtn = document.getElementById("sr-to-pricing-btn");
+
+  function closeSampleReader() {
+    if (srModal) srModal.hidden = true;
+    document.body.style.overflow = "";
+  }
+
+  async function openSampleReader(sample) {
+    if (!srModal || !srDocPaper) return;
+    srTitle.textContent = sample.title;
+    if (srSubject) srSubject.textContent = sample.subject;
+    if (srPages) srPages.textContent = sample.pages || "Chuẩn A4";
+    srDocPaper.innerHTML = '<div class="sr-loading">Đang mở chế độ đọc bài mẫu VIP...</div>';
+    srModal.hidden = false;
+    document.body.style.overflow = "hidden";
+    if (srBody) srBody.scrollTop = 0;
+
+    try {
+      const res = await fetch(`/api/sample-view/${encodeURIComponent(sample.id)}`);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || "Không thể tải bài mẫu.");
+      srDocPaper.innerHTML = data.html || '<div class="sr-loading">Bài mẫu đang được cập nhật.</div>';
+    } catch (err) {
+      srDocPaper.innerHTML = `<div class="sr-loading" style="color:#dc2626;">${escapeHtml(err.message)}</div>`;
+    }
+  }
+
+  if (srCloseBtn) srCloseBtn.addEventListener("click", closeSampleReader);
+  if (srModal) {
+    srModal.addEventListener("click", (e) => {
+      if (e.target === srModal) closeSampleReader();
+    });
+  }
+  if (srToPricingBtn) {
+    srToPricingBtn.addEventListener("click", () => {
+      closeSampleReader();
+      const pricingBtn = document.querySelector('.subtab-btn[data-subtab="pricing"]');
+      if (pricingBtn) pricingBtn.click();
+    });
+  }
+  document.addEventListener("keydown", (e) => {
+    if (!srModal || srModal.hidden) return;
+    if (e.key === "Escape") closeSampleReader();
+    if ((e.ctrlKey || e.metaKey) && ["c", "s", "p", "u"].includes(e.key.toLowerCase())) {
+      e.preventDefault();
+    }
+  });
 
   function buildSampleSubjects() {
     if (!sampleCatBar) return;
@@ -1120,7 +1188,7 @@
 
   if (sampleSearch) sampleSearch.addEventListener("input", renderSampleCards);
   if (sampleGrid) {
-    fetch("/static/samples_data.json?v=20261219f")
+    fetch("/static/samples_data.json?v=20261220a")
       .then((r) => (r.ok ? r.json() : []))
       .then((list) => {
         allSamples = Array.isArray(list) ? list : [];
