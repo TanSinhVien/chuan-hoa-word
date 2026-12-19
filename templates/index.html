@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="icon" href="/static/logo-tansinhvien.png?v=1" type="image/png" />
-  <link rel="stylesheet" href="/static/style.css?v=20261219d" />
+  <link rel="stylesheet" href="/static/style.css?v=20261219e" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -834,25 +834,18 @@
         </div>
 
         <div id="subtab-samples" class="subtab-panel" hidden>
-          <div class="service-grid">
-            <div class="service-item">
-              <div class="service-tag">Kinh tế &amp; Quản trị</div>
-              <h3>Tiểu luận Quản trị Chiến lược / Marketing</h3>
-              <p class="muted">Chuẩn bố cục 3 chương, bảng ma trận IFE/EFE/SWOT, mục lục &amp; danh mục bảng hình tự động.</p>
-            </div>
-            <div class="service-item">
-              <div class="service-tag">CNTT &amp; Dữ liệu</div>
-              <h3>Tiểu luận Phân tích dữ liệu / Orange / Python / SPSS</h3>
-              <p class="muted">Trình bày chuẩn khoa học, biểu đồ sắc nét, bảng chạy dữ liệu gửi riêng, trích dẫn APA và phụ lục gọn gàng.</p>
-            </div>
-            <div class="service-item">
-              <div class="service-tag">Báo cáo thực tập</div>
-              <h3>Báo cáo Thực tập &amp; Khóa luận tốt nghiệp</h3>
-              <p class="muted">Bìa chuẩn 49 trường đại học, tách số trang Bìa – La Mã – Ả Rập theo từng phần chuẩn in ấn.</p>
-            </div>
+          <div class="samples-head">
+            <h3>📚 Kho Bài Tiểu Luận Mẫu (.docx chuẩn A4 · Tải miễn phí)</h3>
+            <p class="muted">Các bài mẫu được trình bày chuẩn học thuật (bìa, mục lục tự động, bảng biểu, biểu đồ &amp; tài liệu tham khảo) để sinh viên tham khảo bố cục.</p>
           </div>
-          <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
-            <a href="https://zalo.me/0934335181" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Nhắn Zalo 0934.335.181 xem bài mẫu đúng ngành</a>
+          <div class="guide-toolbar">
+            <input type="search" id="sample-search" class="guide-search-input" placeholder="Tìm nhanh bài mẫu theo môn học hoặc tên đề tài (VD: Triết học, Hồ Chí Minh, Marketing...)" />
+            <div id="sample-count-badge" class="guide-count-badge">0 bài mẫu</div>
+          </div>
+          <div id="sample-cat-bar" class="guide-cat-bar" role="tablist" aria-label="Lọc bài mẫu theo môn học"></div>
+          <div id="sample-grid" class="sample-grid"></div>
+          <div style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+            <a href="https://zalo.me/0934335181" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Nhắn Zalo 0934.335.181 đặt bài theo đề tài riêng</a>
             <button type="button" id="samples-to-pricing-btn" class="btn btn-secondary">Xem Bảng Giá từ 25K →</button>
           </div>
         </div>
@@ -1009,7 +1002,7 @@
     </div>
   </div>
 
-  <script src="/static/guides.js?v=20261219d" defer></script>
-  <script src="/static/app.js?v=20261219d" defer></script>
+  <script src="/static/guides.js?v=20261219e" defer></script>
+  <script src="/static/app.js?v=20261219e" defer></script>
 </body>
 </html>
