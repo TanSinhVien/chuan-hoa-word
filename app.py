@@ -10,6 +10,7 @@ import html as html_lib
 import io
 import json
 import os
+import re
 import time
 import urllib.parse
 import urllib.request
@@ -61,15 +62,122 @@ def _load_samples() -> list[dict[str, Any]]:
 
 
 def _render_docx_readonly_html(docx_path: Path) -> str:
-    """Convert a .docx sample essay into clean read-only HTML (text, updated TOC, colored tables, embedded charts)."""
+    """Convert a .docx sample essay into clean read-only HTML (text, updated TOC, auto TOF fallback, colored tables, embedded charts)."""
     doc = DocxDocument(str(docx_path))
     rels = doc.part.rels
     out: list[str] = []
 
-    def render_p(p_el) -> str:
+    _ERR_LIST_RE = re.compile(
+        r"no\s+table\s+of\s+(figures|contents)\s+entries\s+found",
+        re.IGNORECASE,
+    )
+    _HELPER_NOTE_RE = re.compile(
+        r"(nhấn|nhấp)\s+chuột\s+phải.*update\s+field|"
+        r"chọn\s+[“\"']?update\s+field|"
+        r"bấm\s+update\s+field.*word|"
+        r"update\s+entire\s+table",
+        re.IGNORECASE,
+    )
+    _TBL_CAP_RE = re.compile(r"^Bảng\s+\d+(?:\.\d+)?[\.:]\s+\S", re.IGNORECASE)
+    _FIG_CAP_RE = re.compile(r"^(?:Hình|Biểu\s*đồ|Sơ\s*đồ)\s+\d+(?:\.\d+)?[\.:]\s+\S", re.IGNORECASE)
+    _PAGE_NUM_RE = re.compile(r"^(?:\d{1,3}|[ivxlcdm]{1,6})$", re.IGNORECASE)
+
+    def _p_plain_text(p_el) -> str:
+        in_instr = False
+        buf: list[str] = []
+        for node in p_el.iter():
+            tag = node.tag
+            if tag == qn("w:fldChar"):
+                ftype = node.get(qn("w:fldCharType"), "")
+                if ftype == "begin":
+                    in_instr = True
+                elif ftype in ("separate", "end"):
+                    in_instr = False
+            elif tag == qn("w:instrText"):
+                continue
+            elif tag == qn("w:t") and not in_instr:
+                if node.text:
+                    buf.append(node.text)
+            elif tag == qn("w:tab") and not in_instr and node.getparent() is not None and node.getparent().tag == qn("w:r"):
+                buf.append("\t")
+        return re.sub(r"[ \t]+", " ", "".join(buf)).strip()
+
+    def _container_instr_text(el) -> str:
+        return " ".join((n.text or "") for n in el.iter(qn("w:instrText")))
+
+    # Pre-scan body captions & exact Word <w:lastRenderedPageBreak/> pagination
+    raw_page = 1
+    body_start_raw: int | None = None
+    toc_first_page: int = 1
+    raw_tbl_caps: list[tuple[str, int]] = []
+    raw_fig_caps: list[tuple[str, int]] = []
+    seen_tbl_caps: set[str] = set()
+    seen_fig_caps: set[str] = set()
+
+    for child in doc.element.body:
+        ctag = child.tag
+        if ctag == qn("w:sdt"):
+            # Inspect main TOC first page number if available (e.g. PHẦN MỞ ĐẦU -> 1)
+            for p_el in child.iter(qn("w:p")):
+                raw_page += sum(1 for _ in p_el.iter(qn("w:lastRenderedPageBreak")))
+                ptxt = _p_plain_text(p_el)
+                if toc_first_page == 1 and re.search(r"mở\s+đầu", ptxt, re.IGNORECASE):
+                    m_pg = re.search(r"(\d{1,3})\s*$", ptxt)
+                    if m_pg:
+                        toc_first_page = int(m_pg.group(1))
+        elif ctag == qn("w:p"):
+            raw_page += sum(1 for _ in child.iter(qn("w:lastRenderedPageBreak")))
+            pPr = child.find(qn("w:pPr"))
+            pStyle = pPr.find(qn("w:pStyle")) if pPr is not None else None
+            sval = (pStyle.get(qn("w:val"), "") if pStyle is not None else "").lower()
+            ptxt = _p_plain_text(child)
+            if body_start_raw is None and sval.startswith("heading1") and re.search(r"mở\s+đầu|chương\s+1", ptxt, re.IGNORECASE):
+                body_start_raw = raw_page
+            has_tab = any(
+                n.getparent() is not None and n.getparent().tag == qn("w:r")
+                for n in child.iter(qn("w:tab"))
+            )
+            if not has_tab and 6 < len(ptxt) < 240:
+                if _TBL_CAP_RE.match(ptxt):
+                    key = ptxt.lower()
+                    if key not in seen_tbl_caps:
+                        seen_tbl_caps.add(key)
+                        raw_tbl_caps.append((ptxt, raw_page))
+                elif _FIG_CAP_RE.match(ptxt):
+                    key = ptxt.lower()
+                    if key not in seen_fig_caps:
+                        seen_fig_caps.add(key)
+                        raw_fig_caps.append((ptxt, raw_page))
+        elif ctag == qn("w:tbl"):
+            raw_page += sum(1 for _ in child.iter(qn("w:lastRenderedPageBreak")))
+
+    page_offset = (body_start_raw - toc_first_page) if body_start_raw is not None else 0
+    auto_tables = [(t, max(1, pg - page_offset)) for t, pg in raw_tbl_caps]
+    auto_figures = [(t, max(1, pg - page_offset)) for t, pg in raw_fig_caps]
+
+    def _render_auto_list_box(items: list[tuple[str, int]]) -> str:
+        if not items:
+            return ""
+        rows = [
+            f'<div class="rv-toc-row rv-toc-1">'
+            f'<span class="rv-tab-left">{html_lib.escape(label)}</span>'
+            f'<span class="rv-tab-dots"></span>'
+            f'<span class="rv-tab-num">{pg}</span>'
+            f'</div>'
+            for label, pg in items
+        ]
+        return '<div class="rv-toc-box">' + "".join(rows) + "</div>"
+
+    def render_p(p_el, in_table: bool = False) -> str:
+        plain_chk = _p_plain_text(p_el)
+        if not in_table and plain_chk:
+            if _ERR_LIST_RE.search(plain_chk) or _HELPER_NOTE_RE.search(plain_chk):
+                return ""
+
         pPr = p_el.find(qn("w:pPr"))
         style_val = ""
         jc_val = ""
+        has_dot_or_right_tab = False
         if pPr is not None:
             pStyle = pPr.find(qn("w:pStyle"))
             if pStyle is not None:
@@ -77,9 +185,14 @@ def _render_docx_readonly_html(docx_path: Path) -> str:
             jc = pPr.find(qn("w:jc"))
             if jc is not None:
                 jc_val = jc.get(qn("w:val"), "")
+            tabs_el = pPr.find(qn("w:tabs"))
+            if tabs_el is not None:
+                for t_el in tabs_el.findall(qn("w:tab")):
+                    if t_el.get(qn("w:val"), "") == "right" or t_el.get(qn("w:leader"), "") == "dot":
+                        has_dot_or_right_tab = True
 
         align_css = {"center": "center", "right": "right", "both": "justify", "left": "left"}.get(jc_val, "")
-        parts: list[str] = []
+        segments: list[list[str]] = [[]]
 
         in_instr = False
         for node in p_el.iter():
@@ -110,9 +223,9 @@ def _render_docx_readonly_html(docx_path: Path) -> str:
                     frag = f"<strong>{frag}</strong>"
                 if italic:
                     frag = f"<em>{frag}</em>"
-                parts.append(frag)
-            elif tag == qn("w:tab") and not in_instr:
-                parts.append('<span class="rv-tab"></span>')
+                segments[-1].append(frag)
+            elif tag == qn("w:tab") and not in_instr and node.getparent() is not None and node.getparent().tag == qn("w:r"):
+                segments.append([])
             elif tag == qn("a:blip"):
                 rid = node.get("{http://schemas.openxmlformats.org/officeDocument/2006/relationships}embed")
                 if rid and rid in rels:
@@ -138,16 +251,49 @@ def _render_docx_readonly_html(docx_path: Path) -> str:
                                 raw_blob = buf.getvalue()
                                 ct = "image/jpeg"
                         b64 = base64.b64encode(raw_blob).decode("ascii")
-                        parts.append(f'<img class="rv-img" src="data:{ct};base64,{b64}" alt="Minh họa bài mẫu" loading="lazy" />')
+                        segments[-1].append(f'<img class="rv-img" src="data:{ct};base64,{b64}" alt="Minh họa bài mẫu" loading="lazy" />')
                     except Exception:
                         pass
 
-        content = "".join(parts).strip()
+        sl = style_val.lower()
+        st_attr = f' style="text-align:{align_css}"' if align_css else ""
+
+        if len(segments) > 1 and not in_table:
+            left_parts = ["".join(s).strip() for s in segments[:-1]]
+            left_html = " ".join(x for x in left_parts if x)
+            right_html = "".join(segments[-1]).strip()
+            right_plain = re.sub(r"<[^>]+>", "", right_html).strip()
+            is_leader_line = (
+                sl.startswith("toc")
+                or has_dot_or_right_tab
+                or bool(_PAGE_NUM_RE.match(right_plain))
+            )
+            if left_html and right_plain and is_leader_line and len(right_plain) <= 24:
+                if sl.startswith("toc"):
+                    lvl = sl[-1] if sl[-1] in ("1", "2", "3") else "1"
+                    return (
+                        f'<div class="rv-toc-row rv-toc-{lvl}">'
+                        f'<span class="rv-tab-left">{left_html}</span>'
+                        f'<span class="rv-tab-dots"></span>'
+                        f'<span class="rv-tab-num">{right_html}</span>'
+                        f'</div>'
+                    )
+                return (
+                    f'<div class="rv-tab-row">'
+                    f'<span class="rv-tab-left">{left_html}</span>'
+                    f'<span class="rv-tab-dots"></span>'
+                    f'<span class="rv-tab-num">{right_html}</span>'
+                    f'</div>'
+                )
+            content = '<span class="rv-tab-space">&emsp;</span>'.join(
+                "".join(s) for s in segments if "".join(s).strip()
+            ).strip()
+        else:
+            content = "".join("".join(s) for s in segments).strip()
+
         if not content:
             return ""
 
-        sl = style_val.lower()
-        st_attr = f' style="text-align:{align_css}"' if align_css else ""
         if sl.startswith("heading1"):
             return f'<h2 class="rv-h1"{st_attr}>{content}</h2>'
         if sl.startswith("heading2"):
@@ -173,7 +319,7 @@ def _render_docx_readonly_html(docx_path: Path) -> str:
                         fill = shd.get(qn("w:fill"), "")
                         if fill and fill.lower() not in ("auto", "ffffff", "none"):
                             bg_style = f' style="background:#{html_lib.escape(fill)}"'
-                cell_ps = [render_p(p) for p in tc.findall(qn("w:p"))]
+                cell_ps = [render_p(p, in_table=True) for p in tc.findall(qn("w:p"))]
                 cell_body = "".join(x for x in cell_ps if x) or "&nbsp;"
                 tag = "th" if r_idx == 0 else "td"
                 cells_html.append(f"<{tag}{bg_style}>{cell_body}</{tag}>")
@@ -183,10 +329,42 @@ def _render_docx_readonly_html(docx_path: Path) -> str:
             return ""
         return f'<div class="rv-table-wrap"><table class="rv-table">{"".join(rows_html)}</table></div>'
 
+    def _has_manual_list_after(siblings: list[Any], idx: int) -> bool:
+        checked = 0
+        for nxt in siblings[idx + 1 :]:
+            if nxt.tag != qn("w:p"):
+                break
+            ntxt = _p_plain_text(nxt)
+            if not ntxt:
+                continue
+            checked += 1
+            if _TBL_CAP_RE.match(ntxt) or _FIG_CAP_RE.match(ntxt):
+                return True
+            if checked >= 2:
+                break
+        return False
+
     def walk_container(container) -> None:
-        for child in container:
+        children = list(container)
+        last_heading = ""
+        for idx, child in enumerate(children):
             tag = child.tag
             if tag == qn("w:p"):
+                ptxt = _p_plain_text(child)
+                if ptxt and _ERR_LIST_RE.search(ptxt):
+                    if not _has_manual_list_after(children, idx):
+                        instr = (_container_instr_text(child) + " " + last_heading).lower()
+                        if "bảng" in instr or "bang" in instr:
+                            box_html = _render_auto_list_box(auto_tables)
+                        elif any(k in instr for k in ("hình", "hinh", "biểu đồ", "bieu do", "sơ đồ", "so do")):
+                            box_html = _render_auto_list_box(auto_figures)
+                        else:
+                            box_html = ""
+                        if box_html:
+                            out.append(box_html)
+                    continue
+                if ptxt and len(ptxt) < 120:
+                    last_heading = ptxt
                 h = render_p(child)
                 if h:
                     out.append(h)
@@ -197,9 +375,25 @@ def _render_docx_readonly_html(docx_path: Path) -> str:
             elif tag == qn("w:sdt"):
                 sdt_content = child.find(qn("w:sdtContent"))
                 if sdt_content is not None:
-                    out.append('<div class="rv-toc-box">')
+                    sdt_plain = " ".join(_p_plain_text(p) for p in sdt_content.iter(qn("w:p"))).strip()
+                    if _ERR_LIST_RE.search(sdt_plain):
+                        # Broken Word TOF field: skip if manual list already follows; otherwise auto-populate from real captions
+                        if not _has_manual_list_after(children, idx):
+                            instr = (_container_instr_text(sdt_content) + " " + last_heading).lower()
+                            if "bảng" in instr or "bang" in instr:
+                                box_html = _render_auto_list_box(auto_tables)
+                            elif any(k in instr for k in ("hình", "hinh", "biểu đồ", "bieu do", "sơ đồ", "so do")):
+                                box_html = _render_auto_list_box(auto_figures)
+                            else:
+                                box_html = ""
+                            if box_html:
+                                out.append(box_html)
+                        continue
+                    inner_start = len(out)
                     walk_container(sdt_content)
-                    out.append("</div>")
+                    if len(out) > inner_start:
+                        out.insert(inner_start, '<div class="rv-toc-box">')
+                        out.append("</div>")
 
     walk_container(doc.element.body)
     return "\n".join(out)
