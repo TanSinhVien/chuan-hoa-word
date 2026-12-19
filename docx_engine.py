@@ -1094,18 +1094,18 @@ def _style_table(table, font_name: str, font_size: float, max_width_cm: float):
     table.autofit = True
     tblPr = table._tbl.tblPr
     if tblPr is not None:
-        # Set clean thin borders
+        # Tasteful moderate-contrast academic table borders
         existing_borders = tblPr.find(qn("w:tblBorders"))
         if existing_borders is not None:
             tblPr.remove(existing_borders)
         borders = parse_xml(
             f'<w:tblBorders {nsdecls("w")}>'
-            '<w:top w:val="single" w:sz="4" w:space="0" w:color="334155"/>'
-            '<w:left w:val="single" w:sz="4" w:space="0" w:color="334155"/>'
-            '<w:bottom w:val="single" w:sz="4" w:space="0" w:color="334155"/>'
-            '<w:right w:val="single" w:sz="4" w:space="0" w:color="334155"/>'
-            '<w:insideH w:val="single" w:sz="4" w:space="0" w:color="94A3B8"/>'
-            '<w:insideV w:val="single" w:sz="4" w:space="0" w:color="94A3B8"/>'
+            '<w:top w:val="single" w:sz="8" w:space="0" w:color="1F4E79"/>'
+            '<w:left w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/>'
+            '<w:bottom w:val="single" w:sz="8" w:space="0" w:color="1F4E79"/>'
+            '<w:right w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/>'
+            '<w:insideH w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/>'
+            '<w:insideV w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/>'
             "</w:tblBorders>"
         )
         tblPr.append(borders)
@@ -1121,10 +1121,23 @@ def _style_table(table, font_name: str, font_size: float, max_width_cm: float):
 
     cell_size = max(10.5, min(font_size - 1.0, 12.0))
     for row_idx, row in enumerate(table.rows):
+        trPr = row._tr.get_or_add_trPr()
+        if trPr.find(qn("w:cantSplit")) is None:
+            trPr.append(OxmlElement("w:cantSplit"))
+        if row_idx == 0 and trPr.find(qn("w:tblHeader")) is None:
+            trPr.append(OxmlElement("w:tblHeader"))
+
+        fill_hex = "E6EEF7" if row_idx == 0 else ("F8FAFC" if row_idx % 2 == 0 else "FFFFFF")
+        txt_color = "#1B365D" if row_idx == 0 else "#000000"
         for cell in row.cells:
+            tcPr = cell._tc.get_or_add_tcPr()
+            old_shd = tcPr.find(qn("w:shd"))
+            if old_shd is not None:
+                tcPr.remove(old_shd)
+            tcPr.append(parse_xml(f'<w:shd {nsdecls("w")} w:val="clear" w:color="auto" w:fill="{fill_hex}"/>'))
             for p in cell.paragraphs:
-                p.paragraph_format.space_before = Pt(2)
-                p.paragraph_format.space_after = Pt(2)
+                p.paragraph_format.space_before = Pt(3)
+                p.paragraph_format.space_after = Pt(3)
                 p.paragraph_format.line_spacing = 1.15
                 p.paragraph_format.first_line_indent = Cm(0)
                 for r in p.runs:
@@ -1132,6 +1145,7 @@ def _style_table(table, font_name: str, font_size: float, max_width_cm: float):
                         r,
                         font_name=font_name,
                         font_size=cell_size,
+                        color_hex=txt_color,
                         bold=True if row_idx == 0 else None,
                     )
 
