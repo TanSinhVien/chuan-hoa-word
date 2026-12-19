@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="icon" href="/static/logo-tansinhvien.png?v=1" type="image/png" />
-  <link rel="stylesheet" href="/static/style.css?v=20261219e" />
+  <link rel="stylesheet" href="/static/style.css?v=20261220a" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -628,18 +628,17 @@
       <div class="info-card">
         <div class="service-hero-badge">⚡ HỖ TRỢ SINH VIÊN TOÀN QUỐC · PHẢN HỒI ZALO TRONG 5 PHÚT</div>
         <h1>Dịch Vụ Hỗ Trợ Tiểu Luận TânSinhViên</h1>
-        <p class="subtitle">Hỗ trợ dàn ý, biên tập chuẩn học thuật, rà soát giảm AI – đạo văn Turnitin, xử lý số liệu và chuẩn hóa Word chuẩn form 49+ trường đại học.</p>
 
-        <div class="trust-strip">
-          <div class="trust-pill">🔒 Bảo mật bài 100%</div>
-          <div class="trust-pill">✅ Rà soát AI &amp; Turnitin kỹ</div>
-          <div class="trust-pill">⏱️ Đúng hẹn từng chương</div>
-          <div class="trust-pill">🛠️ Hỗ trợ chỉnh sửa 1-1</div>
+        <div class="trust-strip trust-strip-pro">
+          <div class="trust-card-pill">Bảo mật bài 100%</div>
+          <div class="trust-card-pill">Rà soát AI &amp; Turnitin kỹ</div>
+          <div class="trust-card-pill">Đúng hẹn từng chương</div>
+          <div class="trust-card-pill">Hỗ trợ chỉnh sửa 1-1</div>
         </div>
 
-        <div class="subtab-bar" role="tablist" aria-label="Mục Dịch vụ Tiểu Luận">
-          <button type="button" class="subtab-btn active" data-subtab="pricing">💰 Bảng Giá &amp; So Sánh Gói</button>
-          <button type="button" class="subtab-btn" data-subtab="samples">📄 Bài Mẫu</button>
+        <div class="subtab-bar subtab-bar-pro" role="tablist" aria-label="Mục Dịch vụ Tiểu Luận">
+          <button type="button" class="subtab-btn active" data-subtab="pricing">Bảng Giá Gói</button>
+          <button type="button" class="subtab-btn" data-subtab="samples">Bài Mẫu VIP</button>
         </div>
 
         <div id="subtab-pricing" class="subtab-panel">
@@ -835,18 +834,17 @@
 
         <div id="subtab-samples" class="subtab-panel" hidden>
           <div class="samples-head">
-            <h3>📚 Kho Bài Tiểu Luận Mẫu (.docx chuẩn A4 · Tải miễn phí)</h3>
-            <p class="muted">Các bài mẫu được trình bày chuẩn học thuật (bìa, mục lục tự động, bảng biểu, biểu đồ &amp; tài liệu tham khảo) để sinh viên tham khảo bố cục.</p>
+            <h3 class="samples-vip-heading">Kho Bài Mẫu Tiểu Luận VIP</h3>
           </div>
           <div class="guide-toolbar">
             <input type="search" id="sample-search" class="guide-search-input" placeholder="Tìm nhanh bài mẫu theo môn học hoặc tên đề tài (VD: Triết học, Hồ Chí Minh, Marketing...)" />
-            <div id="sample-count-badge" class="guide-count-badge">0 bài mẫu</div>
+            <div id="sample-count-badge" class="guide-count-badge">33 bài mẫu</div>
           </div>
           <div id="sample-cat-bar" class="guide-cat-bar" role="tablist" aria-label="Lọc bài mẫu theo môn học"></div>
           <div id="sample-grid" class="sample-grid"></div>
           <div style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
             <a href="https://zalo.me/0934335181" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Nhắn Zalo 0934.335.181 đặt bài theo đề tài riêng</a>
-            <button type="button" id="samples-to-pricing-btn" class="btn btn-secondary">Xem Bảng Giá từ 25K →</button>
+            <button type="button" id="samples-to-pricing-btn" class="btn btn-secondary">Xem Bảng Giá Gói từ 25K →</button>
           </div>
         </div>
       </div>
@@ -1002,7 +1000,33 @@
     </div>
   </div>
 
+  <!-- READ-ONLY VIP SAMPLE READER MODAL -->
+  <div id="sample-reader-modal" class="sample-modal-backdrop" hidden>
+    <div class="sample-modal-shell" role="dialog" aria-modal="true" aria-labelledby="sr-title">
+      <div class="sample-modal-header">
+        <div class="sr-head-meta">
+          <span class="sample-vip-tag">MẪU VIP</span>
+          <span id="sr-subject" class="service-tag"></span>
+          <span id="sr-pages" class="sample-meta"></span>
+        </div>
+        <h3 id="sr-title">Đang tải bài mẫu...</h3>
+        <button type="button" id="sr-close-btn" class="sr-close-btn" aria-label="Đóng chế độ đọc">✕ Đóng</button>
+      </div>
+      <div id="sr-body" class="sample-modal-body" oncontextmenu="return false;">
+        <div class="sr-watermark-layer" aria-hidden="true"></div>
+        <div id="sr-doc-paper" class="sr-doc-paper"></div>
+      </div>
+      <div class="sample-modal-footer">
+        <span class="sr-foot-note">Chế độ đọc bài mẫu VIP · Không hỗ trợ sao chép / tải trực tiếp</span>
+        <div class="sr-foot-actions">
+          <button type="button" id="sr-to-pricing-btn" class="btn btn-primary btn-sm">Xem Bảng Giá Gói từ 25K</button>
+          <a href="https://zalo.me/0934335181" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Nhắn Zalo 0934.335.181</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="/static/guides.js?v=20261219e" defer></script>
-  <script src="/static/app.js?v=20261219f" defer></script>
+  <script src="/static/app.js?v=20261220a" defer></script>
 </body>
 </html>
